@@ -6,7 +6,7 @@ import { validateRequest } from '../tools/openapi';
 import { mockFetch } from './helpers';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const base = { projectKey: 'pk_test_123', type: 'thumbs', score: 0, surface: 'assistant-answer', endpoint: 'https://api.test' } as const;
+const base = { projectKey: 'pk_test_123', type: 'thumbs', score: 0, feature: 'assistant-answer', endpoint: 'https://api.test' } as const;
 
 afterEach(() => {
   vi.useRealTimers();
@@ -30,6 +30,14 @@ describe('sendFeedback', () => {
     const net = mockFetch();
     await sendFeedback({ ...base, subject: undefined, comment: '' });
     expect(Object.keys(net.calls[0].body).sort()).toEqual(['client', 'id', 'score', 'surface', 'type']);
+  });
+
+  it('accepts the older surface option as feature', async () => {
+    const net = mockFetch();
+    const { feature: _, ...rest } = base;
+    await sendFeedback({ ...rest, surface: 'checkout' });
+    expect(net.calls[0].body).toMatchObject({ surface: 'checkout' });
+    expect(validateRequest('/v1/feedback', net.calls[0].body)).toEqual([]);
   });
 
   it('type "open" sends the comment and no score, even if one is passed', async () => {

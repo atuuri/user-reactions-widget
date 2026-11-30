@@ -3,14 +3,14 @@
 Status: draft v1 (2026-11-12). The single source for behaviour, attributes, events and styling; the README only links here. Future work: [impressions opt-out](#future-impressions-opt-out-not-scheduled).
 
 ## Purpose
-A feedback element that teams drop next to an AI answer or a key flow, inline by default or as a [floating card](#floating-placement-placementfloating) in the corner of the page. It captures a rating, an optional comment (or, with `type="open"`, open feedback with no rating) and the context of what was rated (`surface`, `subject`, `meta`), and sends it to the ingest API (`docs/api/openapi.yaml`). The value is the context, not the buttons.
+A feedback element that teams drop next to an AI answer or a key flow, inline by default or as a [floating card](#floating-placement-placementfloating) in the corner of the page. It captures a rating, an optional comment (or, with `type="open"`, open feedback with no rating) and the context of what was rated (`feature`, `subject`, `meta`), and sends it to the ingest API (`docs/api/openapi.yaml`). The value is the context, not the buttons.
 
 ## Element
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.2.0/dist/user-reactions.js" defer></script>
 
-<user-reactions project-key="pk_live_xxx" type="thumbs" surface="assistant-answer" subject="msg_8f2c"
+<user-reactions project-key="pk_live_xxx" type="thumbs" feature="assistant-answer" subject="msg_8f2c"
   meta='{"model":"gpt-x","release":"2026.11.2"}' comment="on-negative" lang="fi"
   endpoint="https://your-api.example"></user-reactions>
 ```
@@ -23,7 +23,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 |---|---|---|---|
 | `project-key` | yes | string | Public, write-only project key. Sent as `X-Project-Key`. |
 | `type` | yes | `thumbs`, `csat`, `ces`, `open` | Scale to render, or `open` for free text with no rating ([Open feedback](#open-feedback-typeopen)). |
-| `surface` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. |
+| `feature` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. Sent to the API as `surface`. |
 | `subject` | no | string ≤ 200 | What was rated, e.g. message id, order step. |
 | `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment. Invalid → ignored, `invalid-meta` fired. |
 | `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3. Ignored for `open`, which always has a text box. |
@@ -76,13 +76,13 @@ A standalone element with no rating: a place for any free-text feedback (ideas, 
 
 ```html
 <user-reactions project-key="pk_live_xxx" type="open"
-  surface="billing" subject="invoices-page" endpoint="https://api.example.com"></user-reactions>
+  feature="billing" subject="invoices-page" endpoint="https://api.example.com"></user-reactions>
 ```
 
 1. **Render**: a text `<button>` (part `toggle`, "Give feedback" or `question`) with `aria-expanded="false"` and `aria-controls` pointing at the text box. No network calls.
 2. **Impression**: as for ratings, with `type: "open"`.
 3. **Open**: the toggle shows the text box (max 2000 chars) and Send, sets `aria-expanded="true"` and focuses the box. The toggle again, or Escape inside the box, closes it, keeps the text and returns focus to the toggle.
-4. **Send**: `POST /v1/feedback` with `id`, `type: "open"`, `comment`, and `surface`, `subject`, `meta`, `locale`, `client` as for ratings. No `score`. An empty Send does nothing. The feedback is final once the API accepts it.
+4. **Send**: `POST /v1/feedback` with `id`, `type: "open"`, `comment`, and `surface` (the `feature` value), `subject`, `meta`, `locale`, `client` as for ratings. No `score`. An empty Send does nothing. The feedback is final once the API accepts it.
 5. **Thanks**: `after-send` applies as in behaviour 6. With `replace` (default) the toggle and box are replaced by the thanks text, and focus inside the element moves to it. With `keep` the box closes and clears, thanks shows in the `thanks` part, focus inside the element returns to the toggle, and the next feedback gets a new `id`.
 6. **Failure**: same retry rule. On final failure fire `error`, keep the box open with the text and show no thanks; Send again resends with the same `id`.
 7. **Attribute changes**: as behaviour 8.
@@ -93,7 +93,7 @@ The element shows as a small card fixed to the bottom-right corner of the viewpo
 
 ```html
 <!-- Put it at the end of <body>, so it comes last in the Tab order -->
-<user-reactions project-key="pk_live_xxx" type="csat" surface="checkout" placement="floating"
+<user-reactions project-key="pk_live_xxx" type="csat" feature="checkout" placement="floating"
   endpoint="https://api.example.com"></user-reactions>
 ```
 
@@ -112,14 +112,14 @@ Requests are JSON `POST`s with an `X-Project-Key` header, so browsers send a COR
 
 | Event | `detail` | Fires |
 |---|---|---|
-| `user-reactions:rated` | `{ id, type, score, surface, subject }` | On selection, before the request completes |
+| `user-reactions:rated` | `{ id, type, score, feature, subject }` | On selection, before the request completes |
 | `user-reactions:commented` | `{ id, comment }` | Once the API accepts the comment, or the open feedback for `type="open"` |
 | `user-reactions:dismissed` | `{ reason }` | Floating only, when the card hides: `"close"` (close button or Escape) or `"done"` (about 4 s after thanks) |
 | `user-reactions:error` | `{ code, message }` | See below |
 
 | `code` | When |
 |---|---|
-| `invalid-attribute` | `project-key` or `surface` missing, `surface`/`subject` too long, or unsupported `type`: nothing is rendered. Missing `endpoint`: renders, but fires this per request. |
+| `invalid-attribute` | `project-key` or `feature` missing, `feature`/`subject` too long, or unsupported `type`: nothing is rendered. Missing `endpoint`: renders, but fires this per request. |
 | `invalid-meta` | `meta` is not a JSON object of ≤ 20 string values (≤ 200 chars). Ignored; the element still works. |
 | `network` | Request could not be made (offline, DNS, CORS), after the retry. |
 | `http` | Non-2xx response (after the retry for 429/5xx). `message` includes the status. |
@@ -133,10 +133,10 @@ For surfaces that cannot render the element (native apps, servers, MCP Apps / ch
 
 ```ts
 import { sendFeedback } from "@user-reactions/widget";
-const { id } = await sendFeedback({ projectKey, type: "thumbs", score: 0, surface, subject, meta, comment, endpoint });
+const { id } = await sendFeedback({ projectKey, type: "thumbs", score: 0, feature, subject, meta, comment, endpoint });
 ```
 
-For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", surface, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank.
+For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", feature, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank.
 
 Same payload and endpoint as the element, with `client: "headless@<version>"`. Optional `id` updates an earlier item. Without `endpoint` it rejects with `invalid-attribute` and sends nothing. Rejects with `ReactionsError` (`code` as above, plus `status` for `http`) after the same retry rule. Importing outside a browser does not register the element.
 
@@ -213,10 +213,10 @@ Spec only: not implemented and not planned for a release yet.
 
 An attribute, for example `impressions="off"`, stops the element from sending `POST /v1/impressions`. Ratings, comments and open feedback are sent as today. For hosts that do not want a request on every view (strict privacy or security reviews, request budgets, pages that show the element many times) or that count views their own way.
 
-**Effect on the response rate.** The response rate is feedback ÷ impressions for a surface, so impressions are its denominator:
-- A surface where every element has impressions off has no response rate. Reports show feedback counts only and say the rate is unavailable, never 0% or 100%.
-- A surface that mixes elements with and without impressions overstates its rate: feedback from the opted-out elements counts, their views do not. The docs will say to use one setting per surface.
-- Today's feedback payload does not say whether impressions were sent, so the server cannot tell an opted-out surface from one with a broken impression call.
+**Effect on the response rate.** The response rate is feedback ÷ impressions for a feature, so impressions are its denominator:
+- A feature where every element has impressions off has no response rate. Reports show feedback counts only and say the rate is unavailable, never 0% or 100%.
+- A feature that mixes elements with and without impressions overstates its rate: feedback from the opted-out elements counts, their views do not. The docs will say to use one setting per feature.
+- Today's feedback payload does not say whether impressions were sent, so the server cannot tell an opted-out feature from one with a broken impression call.
 - Open feedback (`type="open"`) is least affected: its response rate is rarely the point.
 
 Open questions for when it is scheduled:

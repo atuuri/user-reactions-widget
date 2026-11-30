@@ -193,7 +193,7 @@ describe('contract', () => {
   it('a CES rating from the element produces the spec "ces" example (apart from id and client)', async () => {
     const ex = requestBody('/v1/feedback').examples.ces as Record<string, any>;
     const net = mockFetch();
-    const m = mount({ type: ex.type, surface: ex.surface, lang: ex.locale });
+    const m = mount({ type: ex.type, feature: ex.surface, lang: ex.locale });
     m.btn(ex.score).click();
     await flush();
     const body = net.feedback()[0].body;

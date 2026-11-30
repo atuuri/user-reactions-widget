@@ -12,6 +12,7 @@ export type FeedbackType = RatingType | 'open';
 export type Meta = Record<string, string>;
 export type ErrorCode = 'invalid-attribute' | 'invalid-meta' | 'network' | 'http' | 'internal';
 
+/** Request body for POST /v1/feedback. `surface` is the wire name of the `feature` option. */
 export interface FeedbackPayload {
   id: string;
   type: FeedbackType;
@@ -32,13 +33,16 @@ export interface ImpressionPayload {
   client?: string;
 }
 
-interface SendCommon extends Omit<FeedbackPayload, 'id' | 'client' | 'type' | 'score' | 'comment'> {
+/** Where in the product. `surface` is accepted as an older name for `feature`. */
+type Feature = { feature: string; surface?: never } | { surface: string; feature?: never };
+
+type SendCommon = Omit<FeedbackPayload, 'id' | 'client' | 'type' | 'score' | 'comment' | 'surface'> & Feature & {
   projectKey: string;
   /** Re-use an id to update an earlier item (server upserts). Generated when omitted. */
   id?: string;
   /** API base URL. Required until the hosted API launches. */
   endpoint?: string;
-}
+};
 
 /** A rating with a score and optional comment, or open feedback: a comment and no score. */
 export type SendFeedbackOptions = SendCommon &
@@ -120,7 +124,7 @@ export async function post(endpoint: string | undefined, path: string, projectKe
  * Same payload and endpoint as the element. `open` sends no score and needs a comment. Resolves with the item id; rejects with ReactionsError.
  */
 export async function sendFeedback(options: SendFeedbackOptions): Promise<{ id: string }> {
-  const { projectKey, endpoint, id = uuid(), type, surface, subject, meta, comment, locale } = options;
+  const { projectKey, endpoint, id = uuid(), type, feature, surface = feature!, subject, meta, comment, locale } = options;
   const open = type == 'open';
   if (open && !comment?.trim()) throw new ReactionsError('invalid-attribute', 'comment is required for type "open"');
   const score = open ? undefined : options.score;

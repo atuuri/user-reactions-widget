@@ -20,7 +20,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 
 /** Default after-send (replace) unless the test passes after-send="keep". */
 const open = (attrs: Record<string, string | null> = {}) =>
-  mount({ type: 'open', surface: 'billing', subject: 'invoices-page', 'after-send': null, ...attrs });
+  mount({ type: 'open', feature: 'billing', subject: 'invoices-page', 'after-send': null, ...attrs });
 
 const toggle = (m: Mounted) => m.q<HTMLButtonElement>('[part=toggle]');
 const box = (m: Mounted) => m.q<HTMLTextAreaElement>('textarea');

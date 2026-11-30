@@ -2,7 +2,7 @@
 
 `<user-reactions>` is a feedback element you place in a user flow, such as a knowledge base answer or an AI chat response. Built to measure changes in user experience with light setup.
 
-The element captures a rating (thumbs up/down, CSAT or CES), an optional comment and the context you pass in (`surface`, `subject`, `meta`), counts impressions so the response rate is measurable, and sends it to your feedback API.
+The element captures a rating (thumbs up/down, CSAT or CES), an optional comment and the context you pass in (`feature`, `subject`, `meta`), counts impressions so the response rate is measurable, and sends it to your feedback API.
 
 - Vanilla Web Component, no runtime dependencies, under 8 kB min+gzip.
 - No cookies, no storage, no fingerprinting. Only the ids you pass in.
@@ -15,7 +15,7 @@ Status: `0.2.0` (milestones M1–M6: thumbs, CSAT/CES scales, en/fi/sv, thanks r
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.2.0/dist/user-reactions.js" defer></script>
 <user-reactions project-key="pk_live_xxx" type="thumbs"
-  surface="assistant-answer" subject="msg_8f2c" comment="on-negative"
+  feature="assistant-answer" subject="msg_8f2c" comment="on-negative"
   endpoint="https://your-api.example">
 </user-reactions>
 ```

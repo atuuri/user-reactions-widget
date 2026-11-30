@@ -117,7 +117,7 @@ components:
           description: thumbs 0–1, csat 1–5, ces 1–7. Server validates range per type. Not sent for open.
           minimum: 0
           maximum: 7
-        surface: { type: string, minLength: 1, maxLength: 100 }
+        surface: { type: string, minLength: 1, maxLength: 100, description: "Where in the product: the widget's feature attribute (headless option feature)." }
         subject: { type: string, maxLength: 200 }
         meta:
           type: object
@@ -134,7 +134,7 @@ components:
         type:
           type: string
           enum: [thumbs, csat, ces, open]
-        surface: { type: string, minLength: 1, maxLength: 100 }
+        surface: { type: string, minLength: 1, maxLength: 100, description: "Where in the product: the widget's feature attribute." }
         subject: { type: string, maxLength: 200 }
         client: { type: string, maxLength: 50 }
   responses:

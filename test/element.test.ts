@@ -145,7 +145,7 @@ describe('rating', () => {
     expect(validateRequest('/v1/feedback', f.body)).toEqual([]);
   });
 
-  it('fires user-reactions:rated (bubbling, composed) with id, type, score, surface, subject', async () => {
+  it('fires user-reactions:rated (bubbling, composed) with id, type, score, feature, subject', async () => {
     mockFetch();
     const m = mount({ subject: 'msg_1' });
     const seen: Event[] = [];
@@ -153,7 +153,7 @@ describe('rating', () => {
     m.btn(0).click();
     expect(seen[0].bubbles).toBe(true);
     expect(seen[0].composed).toBe(true);
-    expect(m.events).toEqual([{ type: 'rated', detail: { id: expect.stringMatching(UUID), type: 'thumbs', score: 0, surface: 'assistant-answer', subject: 'msg_1' } }]);
+    expect(m.events).toEqual([{ type: 'rated', detail: { id: expect.stringMatching(UUID), type: 'thumbs', score: 0, feature: 'assistant-answer', surface: 'assistant-answer', subject: 'msg_1' } }]);
   });
 
   it('changing the rating re-sends with the same id', async () => {
@@ -385,8 +385,8 @@ describe('failure', () => {
 describe('attributes', () => {
   it.each([
     [{ 'project-key': null }, 'project-key is required'],
-    [{ surface: null }, 'surface is required (max 100 characters)'],
-    [{ surface: 'x'.repeat(101) }, 'surface is required (max 100 characters)'],
+    [{ feature: null }, 'feature is required (max 100 characters)'],
+    [{ feature: 'x'.repeat(101) }, 'feature is required (max 100 characters)'],
     [{ subject: 'x'.repeat(201) }, 'subject is too long (max 200 characters)'],
     [{ type: null }, 'type "" is not supported'],
     [{ type: 'nps' }, 'type "nps" is not supported'],
@@ -398,6 +398,19 @@ describe('attributes', () => {
     expect(m.sr.querySelector('button')).toBeNull();
     FakeIO.show(m.el);
     expect(net.calls).toHaveLength(0);
+  });
+
+  it('accepts the older surface attribute as feature; feature wins when both are set', async () => {
+    const net = mockFetch();
+    const old = mount({ feature: null, surface: 'checkout' });
+    const both = mount({ feature: 'assistant-answer', surface: 'checkout' });
+    await flush();
+    expect([...old.events, ...both.events]).toEqual([]);
+    old.btn(1).click();
+    both.btn(1).click();
+    await flush();
+    expect(net.feedback().map((c) => c.body.surface)).toEqual(['checkout', 'assistant-answer']);
+    expect(old.events[0].detail).toMatchObject({ feature: 'checkout', surface: 'checkout' });
   });
 
   it.each([['{not json'], ['["a"]'], ['{"n":1}'], [JSON.stringify(Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`k${i}`, 'v'])))]])(
