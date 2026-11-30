@@ -23,7 +23,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 |---|---|---|---|
 | `project-key` | yes | string | Public, write-only project key. Sent as `X-Project-Key`. |
 | `type` | yes | `thumbs`, `csat`, `ces`, `open` | Scale to render, or `open` for free text with no rating ([Open feedback](#open-feedback-typeopen)). |
-| `feature` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. Sent to the API as `surface`. |
+| `feature` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. |
 | `subject` | no | string ≤ 200 | What was rated, e.g. message id, order step. |
 | `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment. Invalid → ignored, `invalid-meta` fired. |
 | `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3. Ignored for `open`, which always has a text box. |
@@ -82,7 +82,7 @@ A standalone element with no rating: a place for any free-text feedback (ideas, 
 1. **Render**: a text `<button>` (part `toggle`, "Give feedback" or `question`) with `aria-expanded="false"` and `aria-controls` pointing at the text box. No network calls.
 2. **Impression**: as for ratings, with `type: "open"`.
 3. **Open**: the toggle shows the text box (max 2000 chars) and Send, sets `aria-expanded="true"` and focuses the box. The toggle again, or Escape inside the box, closes it, keeps the text and returns focus to the toggle.
-4. **Send**: `POST /v1/feedback` with `id`, `type: "open"`, `comment`, and `surface` (the `feature` value), `subject`, `meta`, `locale`, `client` as for ratings. No `score`. An empty Send does nothing. The feedback is final once the API accepts it.
+4. **Send**: `POST /v1/feedback` with `id`, `type: "open"`, `comment`, and `feature`, `subject`, `meta`, `locale`, `client` as for ratings. No `score`. An empty Send does nothing. The feedback is final once the API accepts it.
 5. **Thanks**: `after-send` applies as in behaviour 6. With `replace` (default) the toggle and box are replaced by the thanks text, and focus inside the element moves to it. With `keep` the box closes and clears, thanks shows in the `thanks` part, focus inside the element returns to the toggle, and the next feedback gets a new `id`.
 6. **Failure**: same retry rule. On final failure fire `error`, keep the box open with the text and show no thanks; Send again resends with the same `id`.
 7. **Attribute changes**: as behaviour 8.

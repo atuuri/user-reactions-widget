@@ -12,13 +12,12 @@ export type FeedbackType = RatingType | 'open';
 export type Meta = Record<string, string>;
 export type ErrorCode = 'invalid-attribute' | 'invalid-meta' | 'network' | 'http' | 'internal';
 
-/** Request body for POST /v1/feedback. `surface` is the wire name of the `feature` option. */
 export interface FeedbackPayload {
   id: string;
   type: FeedbackType;
   /** Ratings only; never sent for `open`. */
   score?: number;
-  surface: string;
+  feature: string;
   subject?: string;
   meta?: Meta;
   comment?: string;
@@ -28,7 +27,7 @@ export interface FeedbackPayload {
 
 export interface ImpressionPayload {
   type: FeedbackType;
-  surface: string;
+  feature: string;
   subject?: string;
   client?: string;
 }
@@ -36,7 +35,7 @@ export interface ImpressionPayload {
 /** Where in the product. `surface` is accepted as an older name for `feature`. */
 type Feature = { feature: string; surface?: never } | { surface: string; feature?: never };
 
-type SendCommon = Omit<FeedbackPayload, 'id' | 'client' | 'type' | 'score' | 'comment' | 'surface'> & Feature & {
+type SendCommon = Omit<FeedbackPayload, 'id' | 'client' | 'type' | 'score' | 'comment' | 'feature'> & Feature & {
   projectKey: string;
   /** Re-use an id to update an earlier item (server upserts). Generated when omitted. */
   id?: string;
@@ -124,11 +123,11 @@ export async function post(endpoint: string | undefined, path: string, projectKe
  * Same payload and endpoint as the element. `open` sends no score and needs a comment. Resolves with the item id; rejects with ReactionsError.
  */
 export async function sendFeedback(options: SendFeedbackOptions): Promise<{ id: string }> {
-  const { projectKey, endpoint, id = uuid(), type, feature, surface = feature!, subject, meta, comment, locale } = options;
+  const { projectKey, endpoint, id = uuid(), type, surface, feature = surface!, subject, meta, comment, locale } = options;
   const open = type == 'open';
   if (open && !comment?.trim()) throw new ReactionsError('invalid-attribute', 'comment is required for type "open"');
   const score = open ? undefined : options.score;
-  const payload: FeedbackPayload = clean({ id, type, score, surface, subject, meta, comment, locale, client: `headless@${VERSION}` });
+  const payload: FeedbackPayload = clean({ id, type, score, feature, subject, meta, comment, locale, client: `headless@${VERSION}` });
   await post(endpoint, '/v1/feedback', projectKey, payload);
   return { id };
 }

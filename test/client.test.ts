@@ -22,28 +22,28 @@ describe('sendFeedback', () => {
     expect(c.headers).toEqual({ 'Content-Type': 'application/json', 'X-Project-Key': 'pk_test_123' });
     expect(c.credentials).toBe('omit');
     expect(id).toMatch(UUID);
-    expect(c.body).toEqual({ id, type: 'thumbs', score: 0, surface: 'assistant-answer', subject: 'msg_1', meta: { model: 'gpt-x' }, comment: 'Wrong', locale: 'en', client: `headless@${VERSION}` });
+    expect(c.body).toEqual({ id, type: 'thumbs', score: 0, feature: 'assistant-answer', subject: 'msg_1', meta: { model: 'gpt-x' }, comment: 'Wrong', locale: 'en', client: `headless@${VERSION}` });
     expect(validateRequest('/v1/feedback', c.body)).toEqual([]);
   });
 
   it('omits fields that were not given', async () => {
     const net = mockFetch();
     await sendFeedback({ ...base, subject: undefined, comment: '' });
-    expect(Object.keys(net.calls[0].body).sort()).toEqual(['client', 'id', 'score', 'surface', 'type']);
+    expect(Object.keys(net.calls[0].body).sort()).toEqual(['client', 'feature', 'id', 'score', 'type']);
   });
 
   it('accepts the older surface option as feature', async () => {
     const net = mockFetch();
     const { feature: _, ...rest } = base;
     await sendFeedback({ ...rest, surface: 'checkout' });
-    expect(net.calls[0].body).toMatchObject({ surface: 'checkout' });
+    expect(net.calls[0].body).toMatchObject({ feature: 'checkout' });
     expect(validateRequest('/v1/feedback', net.calls[0].body)).toEqual([]);
   });
 
   it('type "open" sends the comment and no score, even if one is passed', async () => {
     const net = mockFetch();
     const { id } = await sendFeedback({ ...base, type: 'open', comment: 'Add CSV export', score: 3 as never });
-    expect(net.calls[0].body).toEqual({ id, type: 'open', surface: 'assistant-answer', comment: 'Add CSV export', client: `headless@${VERSION}` });
+    expect(net.calls[0].body).toEqual({ id, type: 'open', feature: 'assistant-answer', comment: 'Add CSV export', client: `headless@${VERSION}` });
     expect(validateRequest('/v1/feedback', net.calls[0].body)).toEqual([]);
   });
 

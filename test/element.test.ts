@@ -95,7 +95,7 @@ describe('impressions', () => {
 
     const [imp] = net.impressions();
     expect(imp.url).toBe('https://api.test/v1/impressions');
-    expect(imp.body).toEqual({ type: 'thumbs', surface: 'assistant-answer', subject: 'msg_1', client: `widget@${VERSION}` });
+    expect(imp.body).toEqual({ type: 'thumbs', feature: 'assistant-answer', subject: 'msg_1', client: `widget@${VERSION}` });
     expect(validateRequest('/v1/impressions', imp.body)).toEqual([]);
   });
 
@@ -141,7 +141,7 @@ describe('rating', () => {
     expect(f.headers['Content-Type']).toBe('application/json');
     expect(f.credentials).toBe('omit');
     expect(f.body.id).toMatch(UUID);
-    expect(f.body).toMatchObject({ type: 'thumbs', score: 1, surface: 'assistant-answer', subject: 'msg_8f2c', locale: 'en', client: `widget@${VERSION}` });
+    expect(f.body).toMatchObject({ type: 'thumbs', score: 1, feature: 'assistant-answer', subject: 'msg_8f2c', locale: 'en', client: `widget@${VERSION}` });
     expect(validateRequest('/v1/feedback', f.body)).toEqual([]);
   });
 
@@ -409,7 +409,7 @@ describe('attributes', () => {
     old.btn(1).click();
     both.btn(1).click();
     await flush();
-    expect(net.feedback().map((c) => c.body.surface)).toEqual(['checkout', 'assistant-answer']);
+    expect(net.feedback().map((c) => c.body.feature)).toEqual(['checkout', 'assistant-answer']);
     expect(old.events[0].detail).toMatchObject({ feature: 'checkout', surface: 'checkout' });
   });
 

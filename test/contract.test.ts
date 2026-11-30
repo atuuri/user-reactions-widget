@@ -34,7 +34,7 @@ describe('the validator', () => {
     [{ type: 'nps' }, 'not one of thumbs, csat, ces'],
     [{ score: 8 }, 'above 7'],
     [{ score: 0.5 }, 'expected integer'],
-    [{ surface: '' }, 'shorter than 1'],
+    [{ feature: '' }, 'shorter than 1'],
     [{ subject: 'x'.repeat(201) }, 'longer than 200'],
     [{ comment: 'x'.repeat(2001) }, 'longer than 2000'],
     [{ meta: { n: 1 } }, 'expected string'],
@@ -45,8 +45,8 @@ describe('the validator', () => {
   });
 
   it('rejects missing required fields', () => {
-    const { surface: _, ...rest } = thumbsDown;
-    expect(validateRequest('/v1/feedback', rest)).toEqual(['body: missing required "surface"']);
+    const { feature: _, ...rest } = thumbsDown;
+    expect(validateRequest('/v1/feedback', rest)).toEqual(['body: missing required "feature"']);
   });
 
   it('rejects a rating without a score', () => {
@@ -78,7 +78,7 @@ describe('open feedback (M4 contract)', () => {
   });
 
   it('accepts an open feedback impression', () => {
-    expect(validateRequest('/v1/impressions', { type: 'open', surface: 'billing', client: 'widget@0.2.0' })).toEqual([]);
+    expect(validateRequest('/v1/impressions', { type: 'open', feature: 'billing', client: 'widget@0.2.0' })).toEqual([]);
   });
 });
 
@@ -86,7 +86,7 @@ describe('payloads match the spec examples', () => {
   it('element: thumbs down + comment produces the thumbsDown example (apart from the random id)', async () => {
     const net = mockFetch();
     const m = mount({
-      surface: thumbsDown.surface,
+      feature: thumbsDown.feature,
       subject: thumbsDown.subject,
       meta: JSON.stringify(thumbsDown.meta),
       lang: thumbsDown.locale,
@@ -105,7 +105,7 @@ describe('payloads match the spec examples', () => {
   it('element: the impression equals the basic example', async () => {
     const ex = impressions.examples.basic as Record<string, any>;
     const net = mockFetch();
-    const m = mount({ feature: ex.surface, subject: ex.subject });
+    const m = mount({ feature: ex.feature, subject: ex.subject });
     FakeIO.show(m.el);
     await flush();
     const body = net.impressions()[0].body;
@@ -115,8 +115,8 @@ describe('payloads match the spec examples', () => {
 
   it('sendFeedback: produces the thumbsDown example, with a headless client tag', async () => {
     const net = mockFetch();
-    const { id, type, score, surface, subject, meta, comment, locale } = thumbsDown;
-    await sendFeedback({ projectKey: 'pk', id, type, score, feature: surface, subject, meta, comment, locale, endpoint: 'https://api.test' });
+    const { id, type, score, feature, subject, meta, comment, locale } = thumbsDown;
+    await sendFeedback({ projectKey: 'pk', id, type, score, feature, subject, meta, comment, locale, endpoint: 'https://api.test' });
     expect(net.calls[0].body).toEqual({ ...thumbsDown, client: `headless@${VERSION}` });
     expect(validateRequest('/v1/feedback', net.calls[0].body)).toEqual([]);
   });
@@ -124,7 +124,7 @@ describe('payloads match the spec examples', () => {
   it('element: type="open" produces the open example (apart from the random id)', async () => {
     const ex = feedback.examples.open as Record<string, any>;
     const net = mockFetch();
-    const m = mount({ type: 'open', feature: ex.surface, subject: ex.subject, lang: ex.locale });
+    const m = mount({ type: 'open', feature: ex.feature, subject: ex.subject, lang: ex.locale });
     m.q<HTMLButtonElement>('[part=toggle]').click();
     comment(m, ex.comment);
     await flush();
@@ -136,14 +136,14 @@ describe('payloads match the spec examples', () => {
   it('sendFeedback: produces the open example', async () => {
     const ex = feedback.examples.open as Record<string, any>;
     const net = mockFetch();
-    await sendFeedback({ projectKey: 'pk', id: ex.id, type: 'open', comment: ex.comment, feature: ex.surface, subject: ex.subject, locale: ex.locale, endpoint: 'https://api.test' });
+    await sendFeedback({ projectKey: 'pk', id: ex.id, type: 'open', comment: ex.comment, feature: ex.feature, subject: ex.subject, locale: ex.locale, endpoint: 'https://api.test' });
     expect(net.calls[0].body).toEqual({ ...ex, client: `headless@${VERSION}` });
   });
 
   it('sendFeedback: produces the ces example', async () => {
     const ex = feedback.examples.ces as Record<string, any>;
     const net = mockFetch();
-    await sendFeedback({ projectKey: 'pk', id: ex.id, type: ex.type, score: ex.score, feature: ex.surface, locale: ex.locale, endpoint: 'https://api.test' });
+    await sendFeedback({ projectKey: 'pk', id: ex.id, type: ex.type, score: ex.score, feature: ex.feature, locale: ex.locale, endpoint: 'https://api.test' });
     expect(net.calls[0].body).toEqual({ ...ex, client: `headless@${VERSION}` });
   });
 });

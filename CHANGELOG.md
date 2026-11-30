@@ -5,7 +5,8 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 ## Unreleased
 
 ### Changed
-- The `surface` attribute is now `feature` (the `sendFeedback` option and the `rated` event detail too). `surface` keeps working, so existing pages need no change. Requests to the ingest API still send the value as `surface`, so no server change is needed.
+- The `surface` attribute is now `feature` (the `sendFeedback` option and the `rated` event detail too). `surface` keeps working, so existing pages need no change.
+- Requests to `/v1/feedback` and `/v1/impressions` send `feature` instead of `surface` (API contract 0.2.0). The ingest server must accept `feature` before you upgrade, and keep accepting `surface` from older widgets.
 
 ## 0.2.0
 

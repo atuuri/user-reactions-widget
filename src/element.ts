@@ -408,7 +408,7 @@ export class UserReactionsElement extends Base {
           this.seen = true;
           this.unwatch();
           const { type, feature, subject } = this.c!;
-          post(this.attr('endpoint'), '/v1/impressions', this.attr('project-key') || '', clean({ type, surface: feature, subject, client: `widget@${VERSION}` })).catch(
+          post(this.attr('endpoint'), '/v1/impressions', this.attr('project-key') || '', clean({ type, feature, subject, client: `widget@${VERSION}` })).catch(
             (e) => this.fail(e.code, e.message),
           );
         }),
@@ -425,7 +425,7 @@ export class UserReactionsElement extends Base {
   /** Queues one feedback POST; resolves true on success. Requests stay in click order. */
   private send(comment?: string): Promise<boolean> {
     const { type, feature, subject, meta, locale } = this.c!;
-    const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, surface: feature, subject, meta, comment, locale, client: `widget@${VERSION}` });
+    const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, feature, subject, meta, comment, locale, client: `widget@${VERSION}` });
     const g = this.gen;
     const run = () =>
       post(this.attr('endpoint'), '/v1/feedback', this.attr('project-key') || '', payload).then(

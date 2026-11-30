@@ -54,7 +54,7 @@ it.each([
   expect(sr.querySelector('form')!.hidden).toBe(false);
   expect(posts).toHaveLength(1);
   expect(posts[0].url).toBe('https://api.test/v1/feedback');
-  expect(posts[0].body).toMatchObject({ type: 'thumbs', score: 0, surface: 'checkout', client: `widget@${VERSION}` });
+  expect(posts[0].body).toMatchObject({ type: 'thumbs', score: 0, feature: 'checkout', client: `widget@${VERSION}` });
 
   expect(errors).toEqual([]);
   await window.happyDOM.close();
@@ -78,7 +78,7 @@ it('the built bundle renders csat and ces scales on a plain page', async () => {
 
   (ces.querySelector('button[data-s="6"]') as unknown as HTMLButtonElement).click();
   await window.happyDOM.waitUntilComplete();
-  expect(posts.map((p) => p.body)).toEqual([expect.objectContaining({ type: 'ces', score: 6, surface: 'ces-page' })]);
+  expect(posts.map((p) => p.body)).toEqual([expect.objectContaining({ type: 'ces', score: 6, feature: 'ces-page' })]);
   expect(errors).toEqual([]);
   await window.happyDOM.close();
 });
