@@ -8,7 +8,7 @@ Never add server code, pricing, customer names, business notes or secrets to thi
 
 ## Source of truth
 - `docs/widget.md`: behaviour, attributes, events, current milestone and acceptance criteria. The README links here; don't duplicate the spec in the README.
-- `docs/api/openapi.yaml`: the ingest API contract the widget calls.
+- `docs/api/openapi.yaml`: the ingest API contract the widget calls. The `platform` repo keeps a byte-identical copy (its CI compares it with this file on `main`), so a contract change needs a matching platform PR.
 
 If code and spec disagree, update the spec in the same PR or ask first.
 
