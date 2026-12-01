@@ -46,7 +46,7 @@ try {
     const require = createRequire(import.meta.url);
     const calls = [];
     globalThis.fetch = async (url, init) => { calls.push({ url, init }); return new Response(null, { status: 202 }); };
-    const { id } = await m.sendFeedback({ projectKey: 'pk', type: 'thumbs', score: 1, surface: 'pack-check', endpoint: 'https://api.test' });
+    const { id } = await m.sendFeedback({ projectKey: 'pk', type: 'thumbs', score: 1, feature: 'pack-check', endpoint: 'https://api.test' });
     const body = JSON.parse(calls[0].init.body);
     const ok = typeof m.UserReactionsElement === 'function' && m.VERSION === ${JSON.stringify(pkg.version)}
       && calls[0].url === 'https://api.test/v1/feedback' && body.id === id && body.client === 'headless@' + m.VERSION
@@ -66,7 +66,7 @@ try {
     join(app, 'index.ts'),
     `import { sendFeedback, UserReactionsElement, type FeedbackType, type RatedDetail } from ${JSON.stringify(pkg.name)};
 const t: FeedbackType = 'thumbs';
-const r: Promise<{ id: string }> = sendFeedback({ projectKey: 'pk', type: t, score: 0, surface: 's' });
+const r: Promise<{ id: string }> = sendFeedback({ projectKey: 'pk', type: t, score: 0, feature: 's' });
 const d: RatedDetail | undefined = undefined;
 export { r, d, UserReactionsElement };
 `,

@@ -37,7 +37,7 @@ async function page(html: string) {
   return { window, document: window.document, posts, errors };
 }
 
-const ELEMENT = `<user-reactions project-key="pk_test" type="thumbs" surface="checkout" comment="on-negative" endpoint="https://api.test"></user-reactions>`;
+const ELEMENT = `<user-reactions project-key="pk_test" type="thumbs" feature="checkout" comment="on-negative" endpoint="https://api.test"></user-reactions>`;
 
 it.each([
   ['script after the element', `<!doctype html><html><body><p>Order placed.</p>${ELEMENT}<script>BUNDLE</script></body></html>`],
@@ -54,7 +54,7 @@ it.each([
   expect(sr.querySelector('form')!.hidden).toBe(false);
   expect(posts).toHaveLength(1);
   expect(posts[0].url).toBe('https://api.test/v1/feedback');
-  expect(posts[0].body).toMatchObject({ type: 'thumbs', score: 0, surface: 'checkout', client: `widget@${VERSION}` });
+  expect(posts[0].body).toMatchObject({ type: 'thumbs', score: 0, feature: 'checkout', client: `widget@${VERSION}` });
 
   expect(errors).toEqual([]);
   await window.happyDOM.close();
@@ -68,7 +68,7 @@ it('loading the bundle twice is harmless', async () => {
 
 it('the built bundle renders csat and ces scales on a plain page', async () => {
   const scales = ['csat', 'ces']
-    .map((t) => `<user-reactions project-key="pk_test" type="${t}" surface="${t}-page" endpoint="https://api.test"></user-reactions>`)
+    .map((t) => `<user-reactions project-key="pk_test" type="${t}" feature="${t}-page" endpoint="https://api.test"></user-reactions>`)
     .join('');
   const { window, document, posts, errors } = await page(`<!doctype html><html><body>${scales}<script>BUNDLE</script></body></html>`);
   const [csat, ces] = [...document.querySelectorAll('user-reactions')].map((el) => el.shadowRoot!);
@@ -78,7 +78,7 @@ it('the built bundle renders csat and ces scales on a plain page', async () => {
 
   (ces.querySelector('button[data-s="6"]') as unknown as HTMLButtonElement).click();
   await window.happyDOM.waitUntilComplete();
-  expect(posts.map((p) => p.body)).toEqual([expect.objectContaining({ type: 'ces', score: 6, surface: 'ces-page' })]);
+  expect(posts.map((p) => p.body)).toEqual([expect.objectContaining({ type: 'ces', score: 6, feature: 'ces-page' })]);
   expect(errors).toEqual([]);
   await window.happyDOM.close();
 });

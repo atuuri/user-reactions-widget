@@ -33,7 +33,7 @@ function addTurn([q, a]: [string, string]) {
   for (const [k, v] of Object.entries({
     'project-key': 'pk_demo_local',
     type: 'thumbs',
-    surface: 'assistant-answer',
+    feature: 'assistant-answer',
     subject: id,
     meta: JSON.stringify({ model: 'demo-model', release: '2026.11.2' }),
     comment: 'on-negative',
@@ -107,7 +107,7 @@ document.getElementById('show-floating')!.onclick = () => {
     id: 'floating',
     'project-key': 'pk_demo_local',
     type: 'csat',
-    surface: 'checkout',
+    feature: 'checkout',
     subject: 'floating-demo',
     comment: 'on-negative',
     placement: 'floating',

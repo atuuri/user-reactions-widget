@@ -20,7 +20,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 
 /** Default after-send (replace) unless the test passes after-send="keep". */
 const open = (attrs: Record<string, string | null> = {}) =>
-  mount({ type: 'open', surface: 'billing', subject: 'invoices-page', 'after-send': null, ...attrs });
+  mount({ type: 'open', feature: 'billing', subject: 'invoices-page', 'after-send': null, ...attrs });
 
 const toggle = (m: Mounted) => m.q<HTMLButtonElement>('[part=toggle]');
 const box = (m: Mounted) => m.q<HTMLTextAreaElement>('textarea');
@@ -52,7 +52,7 @@ describe('render', () => {
     FakeIO.show(m.el);
     FakeIO.show(m.el);
     await flush();
-    expect(net.impressions().map((c) => c.body)).toEqual([{ type: 'open', surface: 'billing', subject: 'invoices-page', client: expect.stringMatching(/^widget@/) }]);
+    expect(net.impressions().map((c) => c.body)).toEqual([{ type: 'open', feature: 'billing', subject: 'invoices-page', client: expect.stringMatching(/^widget@/) }]);
     expect(validateRequest('/v1/impressions', net.impressions()[0].body)).toEqual([]);
   });
 
@@ -123,7 +123,7 @@ describe('send', () => {
     expect(c.body).toEqual({
       id: expect.stringMatching(UUID),
       type: 'open',
-      surface: 'billing',
+      feature: 'billing',
       subject: 'invoices-page',
       meta: { release: '2026.11.2' },
       comment: 'Let me export invoices as CSV.',

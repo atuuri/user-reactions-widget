@@ -132,7 +132,7 @@
             <user-reactions
               project-key="pk_demo_local"
               type="thumbs"
-              surface="help-article"
+              feature="help-article"
               subject="kb_reset-password"
               meta='{"locale_site":"en-gb","article_version":"7"}'
               question="Was this article helpful?"
@@ -154,7 +154,7 @@
             <user-reactions
               project-key="pk_demo_local"
               type="csat"
-              surface="checkout"
+              feature="checkout"
               subject="order-confirmation"
               meta='{"release":"2026.11.2","payment":"card"}'
               question="How satisfied are you with checkout?"
@@ -174,7 +174,7 @@
               project-key="pk_demo_local"
               after-send="keep"
               type="ces"
-              surface="support-flow"
+              feature="support-flow"
               subject="change-address"
               comment="optional"
               endpoint="/mock"></user-reactions>
@@ -185,7 +185,7 @@
           <h2 class="example" id="h-open">Open feedback in a page footer · type="open"</h2>
           <div class="card">
             <p>Invoices are generated on the first day of each month and kept for seven years.</p>
-            <user-reactions project-key="pk_demo_local" type="open" surface="billing" subject="invoices-page" endpoint="/mock"></user-reactions>
+            <user-reactions project-key="pk_demo_local" type="open" feature="billing" subject="invoices-page" endpoint="/mock"></user-reactions>
           </div>
         </section>
 
@@ -203,17 +203,17 @@
             <div>
               <h3>No --ur-* variables</h3>
               <p>Colours follow the page text; borders and the focus ring use the text colour, GrayText where color-mix is unsupported.</p>
-              <user-reactions project-key="pk_demo_local" type="csat" surface="dark-demo" subject="dark-plain" comment="optional" endpoint="/mock"></user-reactions>
+              <user-reactions project-key="pk_demo_local" type="csat" feature="dark-demo" subject="dark-plain" comment="optional" endpoint="/mock"></user-reactions>
             </div>
             <div>
               <h3>With --ur-* variables and a pill radius</h3>
               <p>The comment box radius stays at 12px even though --ur-radius is 999px.</p>
-              <user-reactions class="themed" project-key="pk_demo_local" type="thumbs" surface="dark-demo" subject="dark-themed" comment="optional" endpoint="/mock"></user-reactions>
+              <user-reactions class="themed" project-key="pk_demo_local" type="thumbs" feature="dark-demo" subject="dark-themed" comment="optional" endpoint="/mock"></user-reactions>
             </div>
             <div>
               <h3>Reused node · type="ces"</h3>
               <p>Like a chat UI that reuses nodes: the button changes <code>subject</code>, which resets the element with a new id and a new impression.</p>
-              <user-reactions id="reused" project-key="pk_demo_local" type="ces" surface="dark-demo" subject="reused-1" comment="on-negative" endpoint="/mock"></user-reactions>
+              <user-reactions id="reused" project-key="pk_demo_local" type="ces" feature="dark-demo" subject="reused-1" comment="on-negative" endpoint="/mock"></user-reactions>
               <p><button type="button" class="more" id="next-subject" style="margin-top: 10px">Next subject</button></p>
             </div>
           </div>

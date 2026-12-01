@@ -67,7 +67,7 @@ describe('placement', () => {
 
   it('renders nothing (no empty card) when the configuration is invalid', () => {
     mockFetch();
-    const m = float({ surface: null });
+    const m = float({ feature: null });
     expect(m.sr.innerHTML).toBe('');
   });
 

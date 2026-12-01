@@ -71,14 +71,14 @@ describe.each(Object.entries(SCALES))('type="%s"', (type, s) => {
     expect(f.map((c) => c.body.score)).toEqual([s.max, 1]);
     expect(f[0].body.id).toBe(f[1].body.id);
     for (const c of f) {
-      expect(c.body).toMatchObject({ type, surface: 'assistant-answer', subject: 'order-42' });
+      expect(c.body).toMatchObject({ type, feature: 'assistant-answer', subject: 'order-42' });
       expect(validateRequest('/v1/feedback', c.body)).toEqual([]);
     }
     expect(m.btn(1).getAttribute('aria-pressed')).toBe('true');
     expect(m.btn(1).getAttribute('part')).toBe('button button-selected');
     expect(m.btn(s.max).getAttribute('aria-pressed')).toBe('false');
     expect(m.events.map((e) => e.detail.score)).toEqual([s.max, 1]);
-    expect(m.events[0].detail).toMatchObject({ type, surface: 'assistant-answer', subject: 'order-42' });
+    expect(m.events[0].detail).toMatchObject({ type, feature: 'assistant-answer', subject: 'order-42' });
   });
 
   it(`on-negative: the comment box opens for ${s.negative.join(', ')} and not for higher scores`, () => {
@@ -109,7 +109,7 @@ describe.each(Object.entries(SCALES))('type="%s"', (type, s) => {
     FakeIO.show(m.el);
     FakeIO.show(m.el);
     await flush();
-    expect(net.impressions().map((c) => c.body)).toEqual([{ type, surface: 'assistant-answer', client: expect.stringMatching(/^widget@/) }]);
+    expect(net.impressions().map((c) => c.body)).toEqual([{ type, feature: 'assistant-answer', client: expect.stringMatching(/^widget@/) }]);
   });
 
   it('question="" hides the question but keeps it as the group label', () => {
@@ -193,7 +193,7 @@ describe('contract', () => {
   it('a CES rating from the element produces the spec "ces" example (apart from id and client)', async () => {
     const ex = requestBody('/v1/feedback').examples.ces as Record<string, any>;
     const net = mockFetch();
-    const m = mount({ type: ex.type, surface: ex.surface, lang: ex.locale });
+    const m = mount({ type: ex.type, feature: ex.feature, lang: ex.locale });
     m.btn(ex.score).click();
     await flush();
     const body = net.feedback()[0].body;

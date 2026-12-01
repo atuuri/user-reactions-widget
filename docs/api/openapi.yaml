@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Feedback ingest API
-  version: 0.1.0
+  version: 0.2.0
   description: >
     Public, write-only API used by the widget and the headless client.
     Authenticated with a public project key. Must allow CORS from any origin.
@@ -28,7 +28,7 @@ paths:
                   id: 0b8f6c1e-6f4e-4c55-9a0e-2a7f1c9d3b11
                   type: thumbs
                   score: 0
-                  surface: assistant-answer
+                  feature: assistant-answer
                   subject: msg_8f2c
                   meta: { model: gpt-x, release: "2026.11.2" }
                   comment: The answer ignored my order number.
@@ -39,14 +39,14 @@ paths:
                   id: 5d2a9a40-1c3e-4f8b-8b7e-77f0a2c4e901
                   type: ces
                   score: 6
-                  surface: checkout
+                  feature: checkout
                   locale: en
                   client: widget@0.1.0
               open:
                 value:
                   id: 3f6b2c7e-8a1d-4e5f-9b2a-6c4d8e0f1a23
                   type: open
-                  surface: billing
+                  feature: billing
                   subject: invoices-page
                   comment: Let me export invoices as CSV.
                   locale: en
@@ -76,7 +76,7 @@ paths:
               basic:
                 value:
                   type: thumbs
-                  surface: assistant-answer
+                  feature: assistant-answer
                   subject: msg_8f2c
                   client: widget@0.1.0
       responses:
@@ -96,7 +96,7 @@ components:
       description: >
         A rating (thumbs, csat, ces) carries a score and an optional comment.
         Open feedback (type open) is free text with no rating: comment is required and score is not allowed.
-      required: [id, type, surface]
+      required: [id, type, feature]
       if:
         properties: { type: { const: open } }
       then:
@@ -117,7 +117,11 @@ components:
           description: thumbs 0–1, csat 1–5, ces 1–7. Server validates range per type. Not sent for open.
           minimum: 0
           maximum: 7
-        surface: { type: string, minLength: 1, maxLength: 100 }
+        feature:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Where in the product, e.g. assistant-answer, checkout. Widgets up to 0.2.x send this as surface, so the server also accepts surface in its place.
         subject: { type: string, maxLength: 200 }
         meta:
           type: object
@@ -129,12 +133,16 @@ components:
     Impression:
       type: object
       additionalProperties: false
-      required: [type, surface]
+      required: [type, feature]
       properties:
         type:
           type: string
           enum: [thumbs, csat, ces, open]
-        surface: { type: string, minLength: 1, maxLength: 100 }
+        feature:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: As in Feedback. Widgets up to 0.2.x send surface instead.
         subject: { type: string, maxLength: 200 }
         client: { type: string, maxLength: 50 }
   responses:

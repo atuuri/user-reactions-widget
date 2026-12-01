@@ -13,6 +13,8 @@ export interface RatedDetail {
   id: string;
   type: FeedbackType;
   score: number;
+  feature: string;
+  /** Same value as `feature`, kept for listeners written against 0.2. */
   surface: string;
   subject?: string;
 }
@@ -32,7 +34,7 @@ type CommentMode = 'off' | 'optional' | 'on-negative';
 
 interface Config {
   type: FeedbackType;
-  surface: string;
+  feature: string;
   subject?: string;
   meta?: Meta;
   mode: CommentMode;
@@ -268,12 +270,12 @@ export class UserReactionsElement extends Base {
     this.failed = this.done = this.seen = this.thanked = this.gone = false;
     sr.innerHTML = '';
     const type = this.attr('type') as FeedbackType | undefined;
-    const surface = this.attr('surface');
+    const feature = this.attr('feature') || this.attr('surface');
     const subject = this.attr('subject');
     const problem = !this.attr('project-key')
       ? 'project-key is required'
-      : !surface || surface.length > 100
-        ? 'surface is required (max 100 characters)'
+      : !feature || feature.length > 100
+        ? 'feature is required (max 100 characters)'
         : (subject?.length ?? 0) > 200
           ? 'subject is too long (max 200 characters)'
           : !type || !(type in MAX)
@@ -291,7 +293,7 @@ export class UserReactionsElement extends Base {
     const ln = `lang="${language(lang)}"`;
     this.c = {
       type: type!,
-      surface: surface!,
+      feature: feature!,
       subject,
       meta,
       mode: m == 'optional' || m == 'on-negative' ? m : 'off',
@@ -405,8 +407,8 @@ export class UserReactionsElement extends Base {
           if (this.seen || !entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.499)) return;
           this.seen = true;
           this.unwatch();
-          const { type, surface, subject } = this.c!;
-          post(this.attr('endpoint'), '/v1/impressions', this.attr('project-key') || '', clean({ type, surface, subject, client: `widget@${VERSION}` })).catch(
+          const { type, feature, subject } = this.c!;
+          post(this.attr('endpoint'), '/v1/impressions', this.attr('project-key') || '', clean({ type, feature, subject, client: `widget@${VERSION}` })).catch(
             (e) => this.fail(e.code, e.message),
           );
         }),
@@ -422,8 +424,8 @@ export class UserReactionsElement extends Base {
 
   /** Queues one feedback POST; resolves true on success. Requests stay in click order. */
   private send(comment?: string): Promise<boolean> {
-    const { type, surface, subject, meta, locale } = this.c!;
-    const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, surface, subject, meta, comment, locale, client: `widget@${VERSION}` });
+    const { type, feature, subject, meta, locale } = this.c!;
+    const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, feature, subject, meta, comment, locale, client: `widget@${VERSION}` });
     const g = this.gen;
     const run = () =>
       post(this.attr('endpoint'), '/v1/feedback', this.attr('project-key') || '', payload).then(
@@ -463,7 +465,7 @@ export class UserReactionsElement extends Base {
     const ask = c.mode == 'optional' || (c.mode == 'on-negative' && score <= NEG[c.type as RatingType]);
     this.$('form').hidden = !ask;
     this.$('[part=thanks]').textContent = ask ? '' : this.thx();
-    this.emit<RatedDetail>('rated', { id: this.fid, type: c.type, score, surface: c.surface, subject: c.subject });
+    this.emit<RatedDetail>('rated', { id: this.fid, type: c.type, score, feature: c.feature, surface: c.feature, subject: c.subject });
     this.send();
   }
 
