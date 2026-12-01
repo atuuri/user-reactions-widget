@@ -250,17 +250,33 @@ describe('comment modes', () => {
     }
   });
 
-  it('the comment box is labelled, limited to 2000 characters and has a Send button', () => {
+  it('the comment box is labelled, limited to 500 characters by default and has a Send button', () => {
     mockFetch();
     const m = mount({ comment: 'optional' });
     const ta = m.q<HTMLTextAreaElement>('textarea');
-    expect(ta.maxLength).toBe(2000);
+    expect(ta.maxLength).toBe(500);
     expect(ta.placeholder).toBe('Tell us more (optional)');
     expect(ta.getAttribute('aria-label')).toBe('Tell us more (optional)');
     expect(m.q('[part=send]').textContent).toBe('Send');
   });
 
-  it('shows "used / max" only within 200 characters of the limit, and the box is described by it', () => {
+  it.each([
+    ['1000', 1000],
+    ['2000', 2000],
+    ['5000', 2000],
+    ['120.7', 120],
+    ['0', 500],
+    ['-3', 500],
+    ['lots', 500],
+    ['', 500],
+  ])('maxlength="%s" limits the box to %i characters (API max 2000)', (value, max) => {
+    mockFetch();
+    const m = mount({ comment: 'optional', maxlength: value });
+    expect(m.q<HTMLTextAreaElement>('textarea').maxLength).toBe(max);
+    expect(m.events.filter((e) => e.type == 'error')).toEqual([]);
+  });
+
+  it('shows "used / max" from 80% of the limit, and the box is described by it', () => {
     mockFetch();
     const m = mount({ comment: 'optional' });
     const ta = m.q<HTMLTextAreaElement>('textarea');
@@ -270,16 +286,35 @@ describe('comment modes', () => {
       ta.value = 'x'.repeat(n);
       ta.dispatchEvent(new Event('input'));
     };
-    type(1799);
+    type(399);
     expect(count.hidden).toBe(true);
     expect(count.textContent).toBe('');
-    type(1800);
+    type(400);
     expect(count.hidden).toBe(false);
-    expect(count.textContent).toBe('1800 / 2000');
-    type(2000);
-    expect(count.textContent).toBe('2000 / 2000');
+    expect(count.textContent).toBe('400 / 500');
+    type(500);
+    expect(count.textContent).toBe('500 / 500');
     type(10);
     expect(count.hidden).toBe(true);
+  });
+
+  it('changing maxlength applies at once without resetting, and Send trims to the limit', async () => {
+    const net = mockFetch();
+    const m = mount({ comment: 'optional' });
+    m.btn(0).click();
+    await flush();
+    const ta = m.q<HTMLTextAreaElement>('textarea');
+    ta.value = 'x'.repeat(450);
+    m.el.setAttribute('maxlength', '400');
+    expect(ta.maxLength).toBe(400);
+    expect(m.q('[part=count]').textContent).toBe('450 / 400');
+    expect(ta.value).toHaveLength(450); // same box, nothing reset
+    m.q<HTMLButtonElement>('[part=send]').click();
+    await flush();
+    const sent = net.feedback();
+    expect(sent).toHaveLength(2);
+    expect(sent[1].body.id).toBe(sent[0].body.id);
+    expect(sent[1].body.comment).toHaveLength(400);
   });
 
   it('Send re-posts the same id with the comment, fires commented, shows thanks and locks the rating', async () => {

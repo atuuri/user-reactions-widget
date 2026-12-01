@@ -58,8 +58,8 @@ export function parseMeta(raw: string): Meta | undefined {
 /** Scale size for csat/ces (also the list of supported types), and the highest score that counts as negative for comment="on-negative". */
 const MAX: Record<FeedbackType, number> = { thumbs: 2, csat: 5, ces: 7, open: 0 };
 const NEG: Record<RatingType, number> = { thumbs: 0, csat: 2, ces: 3 };
-/** The character count appears when this many characters or fewer are left. */
-const COUNT_FROM = 200;
+/** Default comment length; the `maxlength` attribute changes it, up to the API's MAX_COMMENT. */
+const DEFAULT_MAX = 500;
 
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 
@@ -106,7 +106,7 @@ const Base = (typeof HTMLElement == 'undefined' ? class {} : HTMLElement) as typ
 
 export class UserReactionsElement extends Base {
   /** Behaviour 8: a change to any of these starts a new instance (new id, new impression). `placement` is observed but does not reset. */
-  static observedAttributes = ['subject', 'meta', 'type', 'lang', 'question', 'comment', 'placement'];
+  static observedAttributes = ['subject', 'meta', 'type', 'lang', 'question', 'comment', 'placement', 'maxlength'];
 
   private c?: Config;
   private fid = '';
@@ -160,6 +160,7 @@ export class UserReactionsElement extends Base {
     if (old === value || !this.sr) return;
     this.guard(() => {
       if (name == 'placement') return this.closer(), this.arm();
+      if (name == 'maxlength') return this.count();
       this.init();
       if (this.isConnected) this.watch();
     });
@@ -304,11 +305,13 @@ export class UserReactionsElement extends Base {
     };
     this.fid = uuid();
 
-    const form = `<form ${ln} hidden><textarea part="comment" id="t" maxlength="${MAX_COMMENT}" aria-describedby="n"></textarea><span part="count" id="n" hidden></span><button part="send" type="submit"></button></form>`;
+    // novalidate: text over a lowered maxlength must not block Send with a native tooltip; submit() trims it.
+    const form = `<form ${ln} novalidate hidden><textarea part="comment" id="t" aria-describedby="n"></textarea><span part="count" id="n" hidden></span><button part="send" type="submit"></button></form>`;
     const ta = () => this.$<HTMLTextAreaElement>('textarea');
     const onSubmit = () => {
       this.closer();
       ta().addEventListener('input', () => this.guard(() => this.count()));
+      this.count();
       this.$('form').addEventListener('submit', (e) => {
         e.preventDefault();
         this.submit().catch((err) => this.fail('internal', String(err?.message || err)));
@@ -375,12 +378,22 @@ export class UserReactionsElement extends Base {
     if (focus) (open ? this.$('textarea') : t).focus();
   }
 
-  /** Shows "used / max" once the box is within COUNT_FROM characters of the API limit; maxlength stops typing and pasting at the limit. */
+  /** Comment length limit: the `maxlength` attribute (whole number ≥ 1) capped at the API's MAX_COMMENT, else DEFAULT_MAX. */
+  private max() {
+    const v = Math.floor(+(this.attr('maxlength') ?? ''));
+    return v >= 1 ? Math.min(v, MAX_COMMENT) : DEFAULT_MAX;
+  }
+
+  /** Applies the limit (the textarea's maxlength stops typing and pasting) and shows "used / max" from 80% of it. */
   private count() {
-    const n = this.$<HTMLTextAreaElement>('textarea').value.length;
+    const ta = this.$<HTMLTextAreaElement>('textarea');
+    if (!ta) return;
+    const max = this.max();
+    const n = ta.value.length;
     const c = this.$('[part=count]');
-    c.hidden = n < MAX_COMMENT - COUNT_FROM;
-    c.textContent = c.hidden ? '' : `${n} / ${MAX_COMMENT}`;
+    ta.maxLength = max;
+    c.hidden = n < max * 0.8;
+    c.textContent = c.hidden ? '' : `${n} / ${max}`;
   }
 
   private $<T extends HTMLElement = HTMLElement>(sel: string): T {
@@ -485,7 +498,7 @@ export class UserReactionsElement extends Base {
     if (this.done || (this.score == null && !open)) return;
     const ta = this.$<HTMLTextAreaElement>('textarea');
     const btn = this.$<HTMLButtonElement>('[part=send]');
-    const comment = ta.value.trim().slice(0, MAX_COMMENT);
+    const comment = ta.value.trim().slice(0, this.max());
     const keep = this.keep();
     if (open) {
       if (!comment) return; // an empty Send does nothing

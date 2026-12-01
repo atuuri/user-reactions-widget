@@ -4,9 +4,12 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 
 ## Unreleased
 
+**Upgrading from 0.3:** comments and open feedback are now limited to 500 characters by default (was 2000). Add `maxlength="2000"` to keep the old limit.
+
 ### Added
-- The comment box and the open feedback box show a `used / max` character count (part `count`) once 200 characters or fewer are left before the API's 2000-character limit. Typing and pasting already stopped at the limit.
-- `MAX_COMMENT` (2000) is exported, and `sendFeedback` rejects a longer comment with `invalid-attribute` instead of sending a request the API would refuse.
+- `maxlength` attribute: the longest comment or open feedback, default 500, capped at the API's 2000.
+- The comment box and the open feedback box show a `used / max` character count (part `count`) from 80% of the limit.
+- `MAX_COMMENT` (2000, the API limit) is exported, and `sendFeedback` rejects a longer comment with `invalid-attribute` instead of sending a request the API would refuse.
 
 ## 0.3.0
 

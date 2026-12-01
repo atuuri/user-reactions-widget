@@ -171,7 +171,7 @@ describe('send', () => {
     const net = mockFetch();
     const m = open({ 'after-send': 'keep' });
     toggle(m).click();
-    box(m).value = 'x'.repeat(1900);
+    box(m).value = 'x'.repeat(450);
     box(m).dispatchEvent(new Event('input'));
     expect(m.q('[part=count]').hidden).toBe(false);
     send(m, 'First');
