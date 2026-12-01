@@ -8,7 +8,7 @@ A feedback element that teams drop next to an AI answer or a key flow, inline by
 ## Element
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.2.0/dist/user-reactions.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.3.0/dist/user-reactions.js" defer></script>
 
 <user-reactions project-key="pk_live_xxx" type="thumbs" feature="assistant-answer" subject="msg_8f2c"
   meta='{"model":"gpt-x","release":"2026.11.2"}' comment="on-negative" lang="fi"
@@ -170,7 +170,8 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 4. **M5 Replace with thanks** – done (0.2.0; moved ahead of M4): once feedback is final, the element is replaced by the thanks message by default (`after-send="keep"` opts out); custom `thanks` text. Default change listed in the changelog with the opt-out; README install snippet moves to 0.2.0 at release. Demo examples for both modes.
 5. **M4 Open feedback** – done (0.2.0): `type="open"`, a "Give feedback" toggle with a free-text box and no rating ([Open feedback](#open-feedback-typeopen)). Planned as "Suggestions" (`type="suggestion"`); renamed because it takes any open feedback, not only improvement ideas. Needs the ingest server to accept `type: "open"` before release. Demo example.
 6. **M6 Floating placement** – done (0.2.0; moved from 0.3.0): `placement="floating"` shows a card in the bottom-right corner; `inline` stays the default ([Floating placement](#floating-placement-placementfloating)). New `close` string in fi/sv for native review. Demo example and README note.
-7. **Impressions opt-out**, future, not scheduled: see [below](#future-impressions-opt-out-not-scheduled).
+7. **Rename `surface` to `feature`** – done (0.3.0): attribute, `sendFeedback` option, `rated` event detail and the request field (API contract 0.2.0); `surface` stays a silent alias. Needs the ingest server to accept `feature` before release.
+8. **Impressions opt-out**, future, not scheduled: see [below](#future-impressions-opt-out-not-scheduled).
 
 ## Acceptance criteria (M6)
 

@@ -2,7 +2,9 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.3.0
+
+**Upgrading from 0.2:** deploy an ingest server that accepts `feature` (API contract 0.2.0) before you upgrade, or every send fails with HTTP 400. Pages that still use `surface="…"` keep working; rename it to `feature` when convenient.
 
 ### Changed
 - The `surface` attribute is now `feature` (the `sendFeedback` option and the `rated` event detail too). `surface` keeps working, so existing pages need no change.
