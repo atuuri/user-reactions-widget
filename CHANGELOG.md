@@ -2,6 +2,12 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- The comment box and the open feedback box show a `used / max` character count (part `count`) once 200 characters or fewer are left before the API's 2000-character limit. Typing and pasting already stopped at the limit.
+- `MAX_COMMENT` (2000) is exported, and `sendFeedback` rejects a longer comment with `invalid-attribute` instead of sending a request the API would refuse.
+
 ## 0.3.0
 
 **Upgrading from 0.2:** deploy an ingest server that accepts `feature` (API contract 0.2.0) before you upgrade, or every send fails with HTTP 400. Pages that still use `surface="…"` keep working; rename it to `feature` when convenient.

@@ -260,6 +260,28 @@ describe('comment modes', () => {
     expect(m.q('[part=send]').textContent).toBe('Send');
   });
 
+  it('shows "used / max" only within 200 characters of the limit, and the box is described by it', () => {
+    mockFetch();
+    const m = mount({ comment: 'optional' });
+    const ta = m.q<HTMLTextAreaElement>('textarea');
+    const count = m.q('[part=count]');
+    expect(ta.getAttribute('aria-describedby')).toBe(count.id);
+    const type = (n: number) => {
+      ta.value = 'x'.repeat(n);
+      ta.dispatchEvent(new Event('input'));
+    };
+    type(1799);
+    expect(count.hidden).toBe(true);
+    expect(count.textContent).toBe('');
+    type(1800);
+    expect(count.hidden).toBe(false);
+    expect(count.textContent).toBe('1800 / 2000');
+    type(2000);
+    expect(count.textContent).toBe('2000 / 2000');
+    type(10);
+    expect(count.hidden).toBe(true);
+  });
+
   it('Send re-posts the same id with the comment, fires commented, shows thanks and locks the rating', async () => {
     const net = mockFetch();
     const m = mount({ comment: 'on-negative' });

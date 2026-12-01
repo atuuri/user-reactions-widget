@@ -2,8 +2,8 @@
 // Payloads must match docs/api/openapi.yaml: its schemas and its request examples.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/index';
-import { VERSION, sendFeedback } from '../src/client';
-import { requestBody, validateRequest } from '../tools/openapi';
+import { MAX_COMMENT, VERSION, sendFeedback } from '../src/client';
+import { requestBody, spec, validateRequest } from '../tools/openapi';
 import { FakeIO, comment, flush, mount, mockFetch } from './helpers';
 
 const feedback = requestBody('/v1/feedback');
@@ -52,6 +52,10 @@ describe('the validator', () => {
   it('rejects a rating without a score', () => {
     const { score: _, ...rest } = thumbsDown;
     expect(validateRequest('/v1/feedback', rest)).toEqual(['body: missing required "score"']);
+  });
+
+  it('MAX_COMMENT is the comment maxLength in the spec', () => {
+    expect(spec.components.schemas.Feedback.properties.comment.maxLength).toBe(MAX_COMMENT);
   });
 
   it('rejects an empty comment', () => {
