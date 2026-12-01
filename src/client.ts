@@ -5,6 +5,8 @@ declare const __UR_VERSION__: string; // injected from package.json by vite.conf
 
 export const VERSION: string = __UR_VERSION__;
 export const RETRY_DELAY_MS = 1000;
+/** Longest comment the ingest API accepts (docs/api/openapi.yaml, FeedbackRequest.comment.maxLength). */
+export const MAX_COMMENT = 2000;
 
 /** Rating types carry a score; `open` is free text with no score. */
 export type RatingType = 'thumbs' | 'csat' | 'ces';
@@ -126,6 +128,8 @@ export async function sendFeedback(options: SendFeedbackOptions): Promise<{ id: 
   const { projectKey, endpoint, id = uuid(), type, surface, feature = surface!, subject, meta, comment, locale } = options;
   const open = type == 'open';
   if (open && !comment?.trim()) throw new ReactionsError('invalid-attribute', 'comment is required for type "open"');
+  // Counted like the textarea's maxlength (UTF-16 code units), never more than the API accepts.
+  if (comment && comment.length > MAX_COMMENT) throw new ReactionsError('invalid-attribute', `comment is longer than ${MAX_COMMENT} characters`);
   const score = open ? undefined : options.score;
   const payload: FeedbackPayload = clean({ id, type, score, feature, subject, meta, comment, locale, client: `headless@${VERSION}` });
   await post(endpoint, '/v1/feedback', projectKey, payload);

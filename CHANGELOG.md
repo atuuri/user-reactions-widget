@@ -2,6 +2,15 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+**Upgrading from 0.3:** comments and open feedback are now limited to 500 characters by default (was 2000). Add `maxlength="2000"` to keep the old limit.
+
+### Added
+- `maxlength` attribute: the longest comment or open feedback, default 500, capped at the API's 2000.
+- The comment box and the open feedback box show a `used / max` character count (part `count`) from 80% of the limit.
+- `MAX_COMMENT` (2000, the API limit) is exported, and `sendFeedback` rejects a longer comment with `invalid-attribute` instead of sending a request the API would refuse.
+
 ## 0.3.0
 
 **Upgrading from 0.2:** deploy an ingest server that accepts `feature` (API contract 0.2.0) before you upgrade, or every send fails with HTTP 400. Pages that still use `surface="…"` keep working; rename it to `feature` when convenient.

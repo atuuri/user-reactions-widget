@@ -28,6 +28,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 | `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment. Invalid → ignored, `invalid-meta` fired. |
 | `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3. Ignored for `open`, which always has a text box. |
 | `question` | no | string | Overrides the question. `question=""` hides it; the default text still labels the button group for screen readers. For `open` it relabels the toggle, and an empty value keeps the default. |
+| `maxlength` | no | whole number, default `500` | Longest comment or open feedback, in characters. Capped at the API limit of 2000 (`MAX_COMMENT`); invalid values act as `500`. Changing it applies at once and does not reset. |
 | `after-send` | no | `replace` (default), `keep` | After the final send, `replace` leaves only the thanks text; `keep` keeps the question and buttons (0.1 behaviour). Unknown values act as `replace`. Read when feedback becomes final; changing it does not reset. |
 | `thanks` | no | string | Overrides the thanks text in both modes, shown as given and not translated. An empty value keeps the default. Changing it does not reset. |
 | `placement` | no | `inline` (default), `floating` | `floating` shows the element as a card fixed to the bottom-right corner ([Floating placement](#floating-placement-placementfloating)). Unknown values act as `inline`. Changing it does not reset. |
@@ -59,7 +60,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
 2. **Impression**: the first time ≥ 50% is visible (IntersectionObserver), one `POST /v1/impressions` per element instance, so the response rate is measurable.
 3. **Rate**: on click, mark the button selected and `POST /v1/feedback` with a client-generated UUID `id`.
 4. **Change rating**: another click re-sends with the **same `id`** (server upserts). Allowed until feedback is final (behaviour 6).
-5. **Comment** (if enabled for that score): textarea (max 2000 chars) and Send, which re-posts the same `id` with `comment`, then shows thanks.
+5. **Comment** (if enabled for that score): textarea limited to `maxlength` characters (default 500, at most the API's 2000): typing and pasting stop there, and from 80% of the limit a `used / max` count (part `count`, e.g. `420 / 500`) shows under the box and describes it for screen readers. Send trims text to the limit, and Send, which re-posts the same `id` with `comment`, then shows thanks.
 6. **Thanks**: without a comment box, thanks shows right after rating. Feedback is **final**:
    - with no comment box for the chosen score, once the API accepts the rating (the latest one, if the rating changed while a request was in flight);
    - with the comment box shown, once the API accepts the comment. An empty Send posts nothing and is final once the rating has been accepted.
@@ -68,7 +69,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
    - **`replace`** (default): the question, buttons, captions and comment box are removed and only the thanks text stays, in the `thanks` part with `role="status"`. If focus was inside the element, it moves to the thanks text (`tabindex="-1"`, no focus ring), so keyboard users are not dropped to the top of the page. A short fade runs only under `prefers-reduced-motion: no-preference`.
    - **`keep`**: as in 0.1. Without a comment box the buttons stay usable; after a comment is sent they are locked (`aria-disabled`) and focus returns to the selected button. Send with an empty box shows thanks right away.
 7. **Failure**: on a network error, 429 or 5xx, retry once after 1 s; other 4xx are not retried. If it still fails, fire `error` and keep the UI usable: nothing is replaced, the thanks message is removed, the selection stays and clicking the same button again resends; a failed comment keeps its text. Never throw into the host page.
-8. **Attribute changes**: changing `subject`, `meta`, `type`, `lang`, `question` or `comment` resets the element as a new instance: new `id`, nothing selected, comment box and thanks cleared, and one new impression once visible. This also brings back the full element after `replace`. Needed for chat UIs that reuse nodes. Requests already sent keep their old `id` and no longer affect the UI. `endpoint` and `project-key` are read at send time, `after-send` and `thanks` when thanks shows, and `placement` applies at once; none of them reset.
+8. **Attribute changes**: changing `subject`, `meta`, `type`, `lang`, `question` or `comment` resets the element as a new instance: new `id`, nothing selected, comment box and thanks cleared, and one new impression once visible. This also brings back the full element after `replace`. Needed for chat UIs that reuse nodes. Requests already sent keep their old `id` and no longer affect the UI. `endpoint` and `project-key` are read at send time, `after-send` and `thanks` when thanks shows, and `placement` and `maxlength` apply at once; none of them reset.
 
 ### Open feedback (`type="open"`)
 
@@ -81,7 +82,7 @@ A standalone element with no rating: a place for any free-text feedback (ideas, 
 
 1. **Render**: a text `<button>` (part `toggle`, "Give feedback" or `question`) with `aria-expanded="false"` and `aria-controls` pointing at the text box. No network calls.
 2. **Impression**: as for ratings, with `type: "open"`.
-3. **Open**: the toggle shows the text box (max 2000 chars) and Send, sets `aria-expanded="true"` and focuses the box. The toggle again, or Escape inside the box, closes it, keeps the text and returns focus to the toggle.
+3. **Open**: the toggle shows the text box (limited and counted as for comments) and Send, sets `aria-expanded="true"` and focuses the box. The toggle again, or Escape inside the box, closes it, keeps the text and returns focus to the toggle.
 4. **Send**: `POST /v1/feedback` with `id`, `type: "open"`, `comment`, and `feature`, `subject`, `meta`, `locale`, `client` as for ratings. No `score`. An empty Send does nothing. The feedback is final once the API accepts it.
 5. **Thanks**: `after-send` applies as in behaviour 6. With `replace` (default) the toggle and box are replaced by the thanks text, and focus inside the element moves to it. With `keep` the box closes and clears, thanks shows in the `thanks` part, focus inside the element returns to the toggle, and the next feedback gets a new `id`.
 6. **Failure**: same retry rule. On final failure fire `error`, keep the box open with the text and show no thanks; Send again resends with the same `id`.
@@ -136,14 +137,14 @@ import { sendFeedback } from "@user-reactions/widget";
 const { id } = await sendFeedback({ projectKey, type: "thumbs", score: 0, feature, subject, meta, comment, endpoint });
 ```
 
-For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", feature, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank.
+For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", feature, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank. Any comment longer than `MAX_COMMENT` (2000, exported) also rejects with `invalid-attribute` and sends nothing.
 
 Same payload and endpoint as the element, with `client: "headless@<version>"`. Optional `id` updates an earlier item. Without `endpoint` it rejects with `invalid-attribute` and sends nothing. Rejects with `ReactionsError` (`code` as above, plus `status` for `http`) after the same retry rule. Importing outside a browser does not register the element.
 
 ## Styling
 
 - Custom properties: `--ur-font`, `--ur-text`, `--ur-muted`, `--ur-accent`, `--ur-bg`, `--ur-radius`, `--ur-gap`; for the floating card also `--ur-offset` (distance from the viewport edges, default 16px) and `--ur-z` (stacking order, default 2147483000).
-- Parts: `question`, `button`, `button-selected`, `scale-label` (csat/ces end captions), `toggle` (open feedback), `comment`, `send`, `thanks`, `close` (floating card).
+- Parts: `question`, `button`, `button-selected`, `scale-label` (csat/ces end captions), `toggle` (open feedback), `comment`, `count` (characters used, near the limit), `send`, `thanks`, `close` (floating card).
 - Inherits font; looks native on light and dark pages. Colours derive from the text colour (borders at 50%, focus ring and selected state at full strength) unless `--ur-*` is set, with system colours (`GrayText`) as fallbacks. Compact: one line for thumbs, scales add a caption line.
 - The comment box radius is capped at 12 px, so a pill `--ur-radius` only rounds the buttons.
 - Transitions, the fade after `replace` and the floating card's slide-in and fade-out run only under `prefers-reduced-motion: no-preference`.

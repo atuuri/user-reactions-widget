@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ReactionsError, VERSION, sendFeedback, uuid } from '../src/client';
+import { MAX_COMMENT, ReactionsError, VERSION, sendFeedback, uuid } from '../src/client';
 import { validateRequest } from '../tools/openapi';
 import { mockFetch } from './helpers';
 
@@ -50,6 +50,22 @@ describe('sendFeedback', () => {
   it.each([undefined, '', '   '])('type "open" without a comment (%j) rejects with invalid-attribute and sends nothing', async (comment) => {
     const net = mockFetch();
     const err = await sendFeedback({ ...base, type: 'open', comment: comment as string, score: undefined }).catch((e) => e);
+    expect(err).toBeInstanceOf(ReactionsError);
+    expect(err.code).toBe('invalid-attribute');
+    expect(net.calls).toHaveLength(0);
+  });
+
+  it('sends a comment of exactly MAX_COMMENT characters', async () => {
+    const net = mockFetch();
+    const comment = 'x'.repeat(MAX_COMMENT);
+    await sendFeedback({ ...base, comment });
+    expect(net.calls[0].body.comment).toBe(comment);
+    expect(validateRequest('/v1/feedback', net.calls[0].body)).toEqual([]);
+  });
+
+  it('a comment longer than MAX_COMMENT rejects with invalid-attribute and sends nothing', async () => {
+    const net = mockFetch();
+    const err = await sendFeedback({ ...base, comment: 'x'.repeat(MAX_COMMENT + 1) }).catch((e) => e);
     expect(err).toBeInstanceOf(ReactionsError);
     expect(err.code).toBe('invalid-attribute');
     expect(net.calls).toHaveLength(0);

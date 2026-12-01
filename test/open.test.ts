@@ -171,11 +171,15 @@ describe('send', () => {
     const net = mockFetch();
     const m = open({ 'after-send': 'keep' });
     toggle(m).click();
+    box(m).value = 'x'.repeat(450);
+    box(m).dispatchEvent(new Event('input'));
+    expect(m.q('[part=count]').hidden).toBe(false);
     send(m, 'First');
     await flush();
     expect(m.form().hidden).toBe(true);
     expect(toggle(m).getAttribute('aria-expanded')).toBe('false');
     expect(box(m).value).toBe('');
+    expect(m.q('[part=count]').hidden).toBe(true);
     expect(m.thanks().textContent).toBe(LANGS.en.thanks);
     expect(focused(m)).toBe(toggle(m));
     toggle(m).click();
