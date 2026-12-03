@@ -2,6 +2,11 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- `impressions="off"` attribute: the element sends no `POST /v1/impressions`; ratings, comments and open feedback are sent as usual. Use one setting per feature, since a feature with impressions off has no response rate. Changing it does not reset the element.
+
 ## 0.3.0
 
 **Upgrading from 0.2:** deploy an ingest server that accepts `feature` (API contract 0.2.0) before you upgrade, or every send fails with HTTP 400. Pages that still use `surface="…"` keep working; rename it to `feature` when convenient. Comments and open feedback are now limited to 500 characters by default (was 2000); add `maxlength="2000"` to keep the old limit.

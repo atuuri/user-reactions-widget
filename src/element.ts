@@ -105,8 +105,8 @@ const CSS =
 const Base = (typeof HTMLElement == 'undefined' ? class {} : HTMLElement) as typeof HTMLElement;
 
 export class UserReactionsElement extends Base {
-  /** Behaviour 8: a change to any of these starts a new instance (new id, new impression). `placement` is observed but does not reset. */
-  static observedAttributes = ['subject', 'meta', 'type', 'lang', 'question', 'comment', 'placement', 'maxlength'];
+  /** Behaviour 8: a change to any of these starts a new instance (new id, new impression). `placement`, `maxlength` and `impressions` are observed but do not reset. */
+  static observedAttributes = ['subject', 'meta', 'type', 'lang', 'question', 'comment', 'placement', 'maxlength', 'impressions'];
 
   private c?: Config;
   private fid = '';
@@ -161,6 +161,7 @@ export class UserReactionsElement extends Base {
     this.guard(() => {
       if (name == 'placement') return this.closer(), this.arm();
       if (name == 'maxlength') return this.count();
+      if (name == 'impressions') return this.unwatch(), this.isConnected && this.watch();
       this.init();
       if (this.isConnected) this.watch();
     });
@@ -423,7 +424,7 @@ export class UserReactionsElement extends Base {
   }
 
   private watch() {
-    if (this.seen || this.io || !this.c || typeof IntersectionObserver == 'undefined') return;
+    if (this.seen || this.io || !this.c || this.attr('impressions')?.toLowerCase() == 'off' || typeof IntersectionObserver == 'undefined') return;
     this.io = new IntersectionObserver(
       (entries) =>
         this.guard(() => {

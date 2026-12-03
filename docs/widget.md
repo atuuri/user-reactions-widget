@@ -1,6 +1,6 @@
 # Widget spec
 
-Status: draft v1 (2026-11-12). The single source for behaviour, attributes, events and styling; the README only links here. Future work: [impressions opt-out](#future-impressions-opt-out-not-scheduled).
+Status: draft v1 (2026-11-12). The single source for behaviour, attributes, events and styling; the README only links here. Next release (unreleased): [impressions opt-out](#impressions-opt-out-impressionsoff).
 
 ## Purpose
 A feedback element that teams drop next to an AI answer or a key flow, inline by default or as a [floating card](#floating-placement-placementfloating) in the corner of the page. It captures a rating, an optional comment (or, with `type="open"`, open feedback with no rating) and the context of what was rated (`feature`, `subject`, `meta`), and sends it to the ingest API (`docs/api/openapi.yaml`). The value is the context, not the buttons.
@@ -33,6 +33,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 | `thanks` | no | string | Overrides the thanks text in both modes, shown as given and not translated. An empty value keeps the default. Changing it does not reset. |
 | `placement` | no | `inline` (default), `floating` | `floating` shows the element as a card fixed to the bottom-right corner ([Floating placement](#floating-placement-placementfloating)). Unknown values act as `inline`. Changing it does not reset. |
 | `lang` | no | `en` (default), `fi`, `sv` | Built-in strings, matched by primary subtag (`fi-FI` → `fi`); other languages show English. Sent as `locale` as given. |
+| `impressions` | no | `on` (default), `off` | `off` sends no `POST /v1/impressions`; feedback is sent as usual ([Impressions opt-out](#impressions-opt-out-impressionsoff)). Case and surrounding spaces are ignored; other values act as `on`. Changing it does not reset. |
 | `endpoint` | yes, until the hosted API launches | URL | API base URL; the element appends `/v1/impressions` and `/v1/feedback`. Without it the element renders, but each request it would send fires `invalid-attribute` instead. |
 
 ### Scales and stored scores
@@ -57,7 +58,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
 ## Behaviour
 
 1. **Render**: question and buttons. No network calls.
-2. **Impression**: the first time ≥ 50% is visible (IntersectionObserver), one `POST /v1/impressions` per element instance, so the response rate is measurable.
+2. **Impression**: the first time ≥ 50% is visible (IntersectionObserver), one `POST /v1/impressions` per element instance, so the response rate is measurable. None with `impressions="off"`.
 3. **Rate**: on click, mark the button selected and `POST /v1/feedback` with a client-generated UUID `id`.
 4. **Change rating**: another click re-sends with the **same `id`** (server upserts). Allowed until feedback is final (behaviour 6).
 5. **Comment** (if enabled for that score): textarea limited to `maxlength` characters (default 500, at most the API's 2000): typing and pasting stop there, and from 80% of the limit a `used / max` count (part `count`, e.g. `420 / 500`) shows under the box and describes it for screen readers. Send trims text to the limit, and Send, which re-posts the same `id` with `comment`, then shows thanks.
@@ -69,7 +70,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
    - **`replace`** (default): the question, buttons, captions and comment box are removed and only the thanks text stays, in the `thanks` part with `role="status"`. If focus was inside the element, it moves to the thanks text (`tabindex="-1"`, no focus ring), so keyboard users are not dropped to the top of the page. A short fade runs only under `prefers-reduced-motion: no-preference`.
    - **`keep`**: as in 0.1. Without a comment box the buttons stay usable; after a comment is sent they are locked (`aria-disabled`) and focus returns to the selected button. Send with an empty box shows thanks right away.
 7. **Failure**: on a network error, 429 or 5xx, retry once after 1 s; other 4xx are not retried. If it still fails, fire `error` and keep the UI usable: nothing is replaced, the thanks message is removed, the selection stays and clicking the same button again resends; a failed comment keeps its text. Never throw into the host page.
-8. **Attribute changes**: changing `subject`, `meta`, `type`, `lang`, `question` or `comment` resets the element as a new instance: new `id`, nothing selected, comment box and thanks cleared, and one new impression once visible. This also brings back the full element after `replace`. Needed for chat UIs that reuse nodes. Requests already sent keep their old `id` and no longer affect the UI. `endpoint` and `project-key` are read at send time, `after-send` and `thanks` when thanks shows, and `placement` and `maxlength` apply at once; none of them reset.
+8. **Attribute changes**: changing `subject`, `meta`, `type`, `lang`, `question` or `comment` resets the element as a new instance: new `id`, nothing selected, comment box and thanks cleared, and one new impression once visible. This also brings back the full element after `replace`. Needed for chat UIs that reuse nodes. Requests already sent keep their old `id` and no longer affect the UI. `endpoint` and `project-key` are read at send time, `after-send` and `thanks` when thanks shows, and `placement`, `maxlength` and `impressions` apply at once; none of them reset. Turning `impressions` on before this instance has sent its impression sends it once visible; turning it off stops a pending one.
 
 ### Open feedback (`type="open"`)
 
@@ -172,7 +173,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 5. **M4 Open feedback** – done (0.2.0): `type="open"`, a "Give feedback" toggle with a free-text box and no rating ([Open feedback](#open-feedback-typeopen)). Planned as "Suggestions" (`type="suggestion"`); renamed because it takes any open feedback, not only improvement ideas. Needs the ingest server to accept `type: "open"` before release. Demo example.
 6. **M6 Floating placement** – done (0.2.0; moved from 0.3.0): `placement="floating"` shows a card in the bottom-right corner; `inline` stays the default ([Floating placement](#floating-placement-placementfloating)). New `close` string in fi/sv for native review. Demo example and README note.
 7. **Rename `surface` to `feature`** – done (0.3.0): attribute, `sendFeedback` option, `rated` event detail and the request field (API contract 0.2.0); `surface` stays a silent alias. Needs the ingest server to accept `feature` before release.
-8. **Impressions opt-out**, future, not scheduled: see [below](#future-impressions-opt-out-not-scheduled).
+8. **Impressions opt-out** – done (unreleased): `impressions="off"` ([below](#impressions-opt-out-impressionsoff)).
 
 ## Acceptance criteria (M6)
 
@@ -209,22 +210,24 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 
 M1–M3 criteria are covered by the tests in `test/`; M4 by `test/open.test.ts`, M5 by `test/thanks.test.ts`, M6 by `test/floating.test.ts`.
 
-## Future: impressions opt-out (not scheduled)
+## Impressions opt-out (`impressions="off"`)
 
-Spec only: not implemented and not planned for a release yet.
-
-An attribute, for example `impressions="off"`, stops the element from sending `POST /v1/impressions`. Ratings, comments and open feedback are sent as today. For hosts that do not want a request on every view (strict privacy or security reviews, request budgets, pages that show the element many times) or that count views their own way.
+`impressions="off"` stops the element from sending `POST /v1/impressions`. Ratings, comments and open feedback are sent as usual. For hosts that do not want a request on every view (strict privacy or security reviews, request budgets, pages that show the element many times, such as a rating on each new item of a live feed) or that count views their own way. No API change: the feedback payload is the same with or without impressions.
 
 **Effect on the response rate.** The response rate is feedback ÷ impressions for a feature, so impressions are its denominator:
-- A feature where every element has impressions off has no response rate. Reports show feedback counts only and say the rate is unavailable, never 0% or 100%.
-- A feature that mixes elements with and without impressions overstates its rate: feedback from the opted-out elements counts, their views do not. The docs will say to use one setting per feature.
-- Today's feedback payload does not say whether impressions were sent, so the server cannot tell an opted-out feature from one with a broken impression call.
+- A feature where every element has impressions off has no response rate. Reports should show feedback counts only and say the rate is unavailable, never 0% or 100%.
+- A feature that mixes elements with and without impressions overstates its rate: feedback from the opted-out elements counts, their views do not. **Use one setting per feature.**
+- The feedback payload does not say whether impressions were sent, so the server cannot tell an opted-out feature from one with a broken impression call.
 - Open feedback (`type="open"`) is least affected: its response rate is rarely the point.
 
-Open questions for when it is scheduled:
-- Attribute name and values (`impressions="off"` or a boolean such as `no-impressions`).
-- Whether feedback should carry a flag (for example `impressions: false`) so reports can tell the cases apart. That is an API contract change and needs the platform.
-- Whether the headless client gets `sendImpression()`, so hosts that opt out of automatic impressions can still count views when they choose.
+Left for later: a feedback flag such as `impressions: false` (an API contract change that needs the platform), and a headless `sendImpression()` for hosts that want to count views themselves.
+
+## Acceptance criteria (impressions opt-out)
+
+- `impressions="off"` (any case, surrounding spaces ignored) sends no impression, also after a reset to a new instance; feedback is still sent.
+- Other values and no attribute send impressions as before.
+- Changing `impressions` does not reset (same `id`); turning it on before the impression was sent sends it once, when visible.
+- IIFE bundle ≤ 8 kB min+gzip.
 
 ## Out of scope
 
