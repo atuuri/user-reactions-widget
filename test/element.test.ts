@@ -105,6 +105,43 @@ describe('impressions', () => {
     expect(FakeIO.all[0].opts?.threshold).toBe(0.5);
   });
 
+  it('impressions="off" sends no impression, also for a new instance; feedback is still sent', async () => {
+    const net = mockFetch();
+    const m = mount({ impressions: 'off', subject: 'a' });
+    FakeIO.show(m.el, 1);
+    await flush();
+    m.el.setAttribute('subject', 'b');
+    FakeIO.show(m.el, 1);
+    m.btn(1).click();
+    await flush();
+    expect(net.impressions()).toHaveLength(0);
+    expect(net.feedback()).toHaveLength(1);
+  });
+
+  it('impressions="OFF " is case- and space-insensitive; other values send impressions', async () => {
+    const net = mockFetch();
+    const off = mount({ impressions: 'OFF ' });
+    const on = mount({ impressions: 'on' });
+    FakeIO.show(off.el, 1);
+    FakeIO.show(on.el, 1);
+    await flush();
+    expect(net.impressions()).toHaveLength(1);
+  });
+
+  it('changing impressions does not reset; turning it on later sends the pending impression once', async () => {
+    const net = mockFetch();
+    const m = mount({ impressions: 'off' });
+    const id = (m.el as any).fid;
+    m.el.removeAttribute('impressions');
+    FakeIO.show(m.el, 1);
+    m.el.setAttribute('impressions', 'off');
+    m.el.removeAttribute('impressions');
+    FakeIO.show(m.el, 1);
+    await flush();
+    expect(net.impressions()).toHaveLength(1);
+    expect((m.el as any).fid).toBe(id);
+  });
+
   it('a new instance sends its own impression', async () => {
     const net = mockFetch();
     const a = mount();
