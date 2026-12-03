@@ -1,6 +1,6 @@
 # Widget spec
 
-Status: draft v1 (2026-11-12). The single source for behaviour, attributes, events and styling; the README only links here. Future work: [impressions opt-out](#future-impressions-opt-out-not-scheduled).
+Status: draft v1 (2026-11-12). The single source for behaviour, attributes, events and styling; the README only links here. Future work: [impressions opt-out](#future-impressions-opt-out-not-scheduled), [fewer impression requests on list pages](#future-fewer-impression-requests-on-list-pages-not-scheduled).
 
 ## Purpose
 A feedback element that teams drop next to an AI answer or a key flow, inline by default or as a [floating card](#floating-placement-placementfloating) in the corner of the page. It captures a rating, an optional comment (or, with `type="open"`, open feedback with no rating) and the context of what was rated (`feature`, `subject`, `meta`), and sends it to the ingest API (`docs/api/openapi.yaml`). The value is the context, not the buttons.
@@ -173,6 +173,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 6. **M6 Floating placement** – done (0.2.0; moved from 0.3.0): `placement="floating"` shows a card in the bottom-right corner; `inline` stays the default ([Floating placement](#floating-placement-placementfloating)). New `close` string in fi/sv for native review. Demo example and README note.
 7. **Rename `surface` to `feature`** – done (0.3.0): attribute, `sendFeedback` option, `rated` event detail and the request field (API contract 0.2.0); `surface` stays a silent alias. Needs the ingest server to accept `feature` before release.
 8. **Impressions opt-out**, future, not scheduled: see [below](#future-impressions-opt-out-not-scheduled).
+9. **Fewer impression requests on list pages**, future, not scheduled: see [below](#future-fewer-impression-requests-on-list-pages-not-scheduled).
 
 ## Acceptance criteria (M6)
 
@@ -225,6 +226,28 @@ Open questions for when it is scheduled:
 - Attribute name and values (`impressions="off"` or a boolean such as `no-impressions`).
 - Whether feedback should carry a flag (for example `impressions: false`) so reports can tell the cases apart. That is an API contract change and needs the platform.
 - Whether the headless client gets `sendImpression()`, so hosts that opt out of automatic impressions can still count views when they choose.
+
+## Future: fewer impression requests on list pages (not scheduled)
+
+Spec only: not implemented and not planned for a release yet.
+
+**Problem.** A page that lists many items with an element on each sends one `POST /v1/impressions` per element as it scrolls into view, so a long list sends dozens of requests. A virtualized list, or any host that remounts rows, sends again for the same item, because each mount is a new instance (behaviour 8).
+
+**Keep one impression per element.** Impressions are the response-rate denominator, so they must stay per element. Sending one impression per `feature` and `type` per page would turn a list of 50 items with 3 ratings into a 300% response rate, and its rate could not be compared with pages that show one element. That would only work as a separate metric ("feedback per page view") with a wire flag that tells the server which kind of impression it received.
+
+Candidates, in the order they would ship:
+1. **Dwell time**: count an impression only after the element has been at least 50% visible for about 1 s, so rows scrolled past quickly do not count. Changes behaviour 2 and the metric's definition, not the wire. About 50 B.
+2. **Per-page dedupe**: within one page load, send at most one impression per `feature`, `type` and `subject`, so a remounted row does not count twice. In memory only, nothing stored. Elements without `subject` are not deduped, so hosts should pass one per item. No wire change. About 50 B.
+3. **Batching**: the element collects the page's impressions for about 2 s and sends them in one request, then flushes the rest when the page is hidden. Same counts, far fewer requests. Needs a new path (for example `POST /v1/impressions/batch`) in `openapi.yaml`, so older widgets and the headless client keep the current one. The ingest server must accept it before the widget release that uses it. About 300 B.
+
+Considered and not recommended:
+- **Sampling**: adds noise to features with few views and needs the sample rate on the wire.
+- **Impressions opt-out** ([above](#future-impressions-opt-out-not-scheduled)): removes the denominator altogether.
+- **Aggregating on the server**: reduces stored rows, not requests.
+
+Open questions for when it is scheduled:
+- Dwell length, and whether it is fixed or set by an attribute.
+- Batch window, request size limit, and which elements get the `error` event when a batch fails.
 
 ## Out of scope
 
