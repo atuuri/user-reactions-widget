@@ -88,7 +88,7 @@ const de: Strings = {
   placeholder: 'Erzählen Sie uns mehr (optional)',
   openPlaceholder: 'Was möchten Sie uns mitteilen?',
   send: 'Senden',
-  thanks: 'Danke für Ihr Feedback',
+  thanks: 'Vielen Dank für Ihr Feedback',
   close: 'Schließen',
 };
 
@@ -98,7 +98,7 @@ const es: Strings = {
   ces: '¿Qué tan fácil te resultó?',
   open: 'Danos tu opinión',
   up: 'Útil',
-  down: 'No útil',
+  down: 'No me resultó útil',
   of: 'de',
   csatPoints: ['muy insatisfecho', 'insatisfecho', 'neutral', 'satisfecho', 'muy satisfecho'],
   cesPoints: ['muy difícil', 'difícil', 'algo difícil', 'ni fácil ni difícil', 'algo fácil', 'fácil', 'muy fácil'],
@@ -109,19 +109,19 @@ const es: Strings = {
   close: 'Cerrar',
 };
 
-// French puts a no-break space ( ) before a question mark.
+// French puts a narrow no-break space (\u202f) before a question mark.
 const fr: Strings = {
-  thumbs: 'Cela vous a-t-il été utile ?',
-  csat: 'Quel est votre niveau de satisfaction ?',
-  ces: 'À quel point était-ce facile ?',
-  open: 'Donner votre avis',
+  thumbs: 'Cela vous a-t-il été utile\u202f?',
+  csat: 'Quel est votre niveau de satisfaction\u202f?',
+  ces: 'À quel point était-ce facile\u202f?',
+  open: 'Donnez votre avis',
   up: 'Utile',
   down: 'Pas utile',
   of: 'sur',
   csatPoints: ['très insatisfait', 'insatisfait', 'neutre', 'satisfait', 'très satisfait'],
   cesPoints: ['très difficile', 'difficile', 'plutôt difficile', 'ni facile ni difficile', 'plutôt facile', 'facile', 'très facile'],
-  placeholder: 'Dites-nous en plus (facultatif)',
-  openPlaceholder: 'Que souhaitez-vous nous dire ?',
+  placeholder: 'Dites-nous-en plus (facultatif)',
+  openPlaceholder: 'Que souhaitez-vous nous dire\u202f?',
   send: 'Envoyer',
   thanks: 'Merci pour votre avis',
   close: 'Fermer',
@@ -130,10 +130,10 @@ const fr: Strings = {
 const pt: Strings = {
   thumbs: 'Isso foi útil?',
   csat: 'Qual é o seu nível de satisfação?',
-  ces: 'Quão fácil foi isso?',
+  ces: 'O quanto isso foi fácil?',
   open: 'Enviar feedback',
   up: 'Útil',
-  down: 'Não útil',
+  down: 'Não foi útil',
   of: 'de',
   csatPoints: ['muito insatisfeito', 'insatisfeito', 'neutro', 'satisfeito', 'muito satisfeito'],
   cesPoints: ['muito difícil', 'difícil', 'um pouco difícil', 'nem fácil nem difícil', 'um pouco fácil', 'fácil', 'muito fácil'],

@@ -61,7 +61,7 @@ describe('render', () => {
     ['sv-SE', 'Ge feedback', 'Vad vill du berätta för oss?'],
     ['de', 'Feedback geben', 'Was möchten Sie uns mitteilen?'],
     ['es', 'Danos tu opinión', '¿Qué te gustaría contarnos?'],
-    ['fr-FR', 'Donner votre avis', 'Que souhaitez-vous nous dire\u00a0?'],
+    ['fr-FR', 'Donnez votre avis', 'Que souhaitez-vous nous dire\u202f?'],
     ['pt-BR', 'Enviar feedback', 'O que você gostaria de nos contar?'],
     ['ja', 'Give feedback', 'What would you like to tell us?'],
   ])('lang="%s" uses the built-in strings', (lang, label, placeholder) => {

@@ -102,11 +102,11 @@ describe('translated strings', () => {
     const d = mount({ type: 'csat', lang: 'de' });
     expect(d.btn(5).title).toBe('5 von 5 – sehr zufrieden');
     const f = mount({ type: 'csat', lang: 'fr' });
-    expect(f.q('[part=question]').textContent).toBe('Quel est votre niveau de satisfaction\u00a0?');
+    expect(f.q('[part=question]').textContent).toBe('Quel est votre niveau de satisfaction\u202f?');
     expect(f.btn(1).title).toBe('1 sur 5 – très insatisfait');
     const p = mount({ type: 'ces', lang: 'pt-BR' });
     expect([...p.sr.querySelectorAll('[part=scale-label] span')].map((x) => x.textContent)).toEqual(['Muito difícil', 'Muito fácil']);
-    expect(mount({ lang: 'es-MX' }).btn(0).title).toBe('No útil');
+    expect(mount({ lang: 'es-MX' }).btn(0).title).toBe('No me resultó útil');
   });
 
   it('unknown languages show English and still send the given locale', async () => {
