@@ -8,12 +8,12 @@ The element captures a rating (thumbs up/down, CSAT or CES), an optional comment
 - No cookies, no storage, no fingerprinting. Only the ids you pass in.
 - Never breaks the host page: problems surface as a `user-reactions:error` event.
 
-Status: `0.3.0` (milestones M1–M6: thumbs, CSAT/CES scales, en/fi/sv, thanks replacement, open feedback, floating placement; `surface` renamed to `feature` in 0.3.0). Full reference: attributes, behaviour, events, headless client and styling in the [widget spec](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md); API contract in [`openapi.yaml`](https://github.com/atuuri/user-reactions-widget/blob/main/docs/api/openapi.yaml).
+Status: `0.4.0` (milestones M1–M6: thumbs, CSAT/CES scales, seven languages (en, fi, sv, de, es, fr, pt), thanks replacement, open feedback, floating placement; `surface` renamed to `feature` in 0.3.0; `impressions="off"` in 0.4.0). Full reference: attributes, behaviour, events, headless client and styling in the [widget spec](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md); API contract in [`openapi.yaml`](https://github.com/atuuri/user-reactions-widget/blob/main/docs/api/openapi.yaml).
 
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.3.0/dist/user-reactions.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.4.0/dist/user-reactions.js" defer></script>
 <user-reactions project-key="pk_live_xxx" type="thumbs"
   feature="assistant-answer" subject="msg_8f2c" comment="on-negative"
   endpoint="https://your-api.example">

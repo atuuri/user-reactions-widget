@@ -2,7 +2,7 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.4.0
 
 ### Added
 - `impressions="off"` attribute: the element sends no `POST /v1/impressions`; ratings, comments and open feedback are sent as usual. Use one setting per feature, since a feature with impressions off has no response rate. Changing it does not reset the element.
