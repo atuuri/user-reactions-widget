@@ -55,6 +55,10 @@ describe('placement', () => {
   it.each([
     ['fi', 'Sulje'],
     ['sv', 'Stäng'],
+    ['de', 'Schließen'],
+    ['es', 'Cerrar'],
+    ['fr', 'Fermer'],
+    ['pt-BR', 'Fechar'],
   ])('lang=%s labels the close button %s', (lang, label) => {
     mockFetch();
     expect(float({ lang }).close().getAttribute('aria-label')).toBe(label);

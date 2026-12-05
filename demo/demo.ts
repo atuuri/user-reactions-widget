@@ -77,13 +77,14 @@ syncEndpoint();
 
 // Locale picker: "None" removes lang (English default); otherwise sets it on every widget.
 // The widget does not translate a custom question or thanks, so the host switches them too,
-// from data-question-fi / data-thanks-sv and so on next to the English attribute.
+// from data-question-fi / data-thanks-sv and so on next to the English attribute (pt-BR reads data-*-pt).
 // A lang or question change resets each widget as a new instance (behaviour 8); thanks does not.
 function setLang(w: HTMLElement) {
   const d = w.dataset;
   for (const a of ['question', 'thanks']) {
     if (d[a + 'En'] == null && w.hasAttribute(a)) d[a + 'En'] = w.getAttribute(a)!;
-    const t = (locale.value == 'fi' ? d[a + 'Fi'] : locale.value == 'sv' ? d[a + 'Sv'] : undefined) ?? d[a + 'En'];
+    const l = locale.value.slice(0, 2);
+    const t = (l ? d[a + l[0].toUpperCase() + l[1]] : undefined) ?? d[a + 'En'];
     if (t != null) w.setAttribute(a, t);
   }
   if (locale.value) w.setAttribute('lang', locale.value);

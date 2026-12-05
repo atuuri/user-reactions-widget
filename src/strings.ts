@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Built-in strings for every visible text and label. fi and sv await native-speaker review.
+// Built-in strings for every visible text and label. Every language but en awaits native-speaker review.
+// de and fr use the formal address (Sie, vous), es uses tú; pt is Brazilian Portuguese and also serves pt-PT.
 
 export interface Strings {
   thumbs: string;
@@ -74,9 +75,78 @@ const sv: Strings = {
   close: 'Stäng',
 };
 
-export const LANGS: Record<string, Strings> = { en, fi, sv };
+const de: Strings = {
+  thumbs: 'War das hilfreich?',
+  csat: 'Wie zufrieden sind Sie?',
+  ces: 'Wie einfach war das?',
+  open: 'Feedback geben',
+  up: 'Hilfreich',
+  down: 'Nicht hilfreich',
+  of: 'von',
+  csatPoints: ['sehr unzufrieden', 'unzufrieden', 'neutral', 'zufrieden', 'sehr zufrieden'],
+  cesPoints: ['sehr schwierig', 'schwierig', 'eher schwierig', 'weder einfach noch schwierig', 'eher einfach', 'einfach', 'sehr einfach'],
+  placeholder: 'Erzählen Sie uns mehr (optional)',
+  openPlaceholder: 'Was möchten Sie uns mitteilen?',
+  send: 'Senden',
+  thanks: 'Danke für Ihr Feedback',
+  close: 'Schließen',
+};
 
-/** Built-in language for a `lang` value by its primary subtag (fi-FI → fi); unknown languages fall back to English. */
+const es: Strings = {
+  thumbs: '¿Te resultó útil?',
+  csat: '¿Cuál es tu nivel de satisfacción?',
+  ces: '¿Qué tan fácil te resultó?',
+  open: 'Danos tu opinión',
+  up: 'Útil',
+  down: 'No útil',
+  of: 'de',
+  csatPoints: ['muy insatisfecho', 'insatisfecho', 'neutral', 'satisfecho', 'muy satisfecho'],
+  cesPoints: ['muy difícil', 'difícil', 'algo difícil', 'ni fácil ni difícil', 'algo fácil', 'fácil', 'muy fácil'],
+  placeholder: 'Cuéntanos más (opcional)',
+  openPlaceholder: '¿Qué te gustaría contarnos?',
+  send: 'Enviar',
+  thanks: 'Gracias por tu opinión',
+  close: 'Cerrar',
+};
+
+// French puts a no-break space ( ) before a question mark.
+const fr: Strings = {
+  thumbs: 'Cela vous a-t-il été utile ?',
+  csat: 'Quel est votre niveau de satisfaction ?',
+  ces: 'À quel point était-ce facile ?',
+  open: 'Donner votre avis',
+  up: 'Utile',
+  down: 'Pas utile',
+  of: 'sur',
+  csatPoints: ['très insatisfait', 'insatisfait', 'neutre', 'satisfait', 'très satisfait'],
+  cesPoints: ['très difficile', 'difficile', 'plutôt difficile', 'ni facile ni difficile', 'plutôt facile', 'facile', 'très facile'],
+  placeholder: 'Dites-nous en plus (facultatif)',
+  openPlaceholder: 'Que souhaitez-vous nous dire ?',
+  send: 'Envoyer',
+  thanks: 'Merci pour votre avis',
+  close: 'Fermer',
+};
+
+const pt: Strings = {
+  thumbs: 'Isso foi útil?',
+  csat: 'Qual é o seu nível de satisfação?',
+  ces: 'Quão fácil foi isso?',
+  open: 'Enviar feedback',
+  up: 'Útil',
+  down: 'Não útil',
+  of: 'de',
+  csatPoints: ['muito insatisfeito', 'insatisfeito', 'neutro', 'satisfeito', 'muito satisfeito'],
+  cesPoints: ['muito difícil', 'difícil', 'um pouco difícil', 'nem fácil nem difícil', 'um pouco fácil', 'fácil', 'muito fácil'],
+  placeholder: 'Conte mais (opcional)',
+  openPlaceholder: 'O que você gostaria de nos contar?',
+  send: 'Enviar',
+  thanks: 'Agradecemos o seu feedback',
+  close: 'Fechar',
+};
+
+export const LANGS: Record<string, Strings> = { en, fi, sv, de, es, fr, pt };
+
+/** Built-in language for a `lang` value by its primary subtag (fi-FI → fi, pt-BR → pt); unknown languages fall back to English. */
 export const language = (lang?: string): string => {
   const p = (lang || '').trim().toLowerCase().split(/[-_]/)[0];
   return Object.hasOwn(LANGS, p) ? p : 'en';

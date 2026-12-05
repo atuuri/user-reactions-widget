@@ -59,7 +59,11 @@ describe('render', () => {
   it.each([
     ['fi', 'Anna palautetta', 'Mitä haluaisit kertoa meille?'],
     ['sv-SE', 'Ge feedback', 'Vad vill du berätta för oss?'],
-    ['de', 'Give feedback', 'What would you like to tell us?'],
+    ['de', 'Feedback geben', 'Was möchten Sie uns mitteilen?'],
+    ['es', 'Danos tu opinión', '¿Qué te gustaría contarnos?'],
+    ['fr-FR', 'Donner votre avis', 'Que souhaitez-vous nous dire\u00a0?'],
+    ['pt-BR', 'Enviar feedback', 'O que você gostaria de nos contar?'],
+    ['ja', 'Give feedback', 'What would you like to tell us?'],
   ])('lang="%s" uses the built-in strings', (lang, label, placeholder) => {
     mockFetch();
     const m = open({ lang });

@@ -40,7 +40,7 @@ function full(type: string, lang: string | null) {
   return m;
 }
 
-describe('fi/sv strings', () => {
+describe('translated strings', () => {
   it('every language has every key, and scales have the right number of points', () => {
     for (const [lang, s] of Object.entries(LANGS)) {
       expect(Object.keys(s).sort(), lang).toEqual(Object.keys(LANGS.en).sort());
@@ -57,8 +57,14 @@ describe('fi/sv strings', () => {
     ['sv', 'sv'],
     ['sv-SE', 'sv'],
     ['sv-FI', 'sv'],
+    ['de-AT', 'de'],
+    ['es-419', 'es'],
+    ['fr-CA', 'fr'],
+    ['pt', 'pt'],
+    ['pt-BR', 'pt'],
+    ['pt_PT', 'pt'],
     ['en-GB', 'en'],
-    ['de', 'en'],
+    ['ja', 'en'],
     ['constructor', 'en'],
     ['', 'en'],
     [undefined, 'en'],
@@ -67,7 +73,7 @@ describe('fi/sv strings', () => {
     expect(strings(lang)).toBe(LANGS[expected]);
   });
 
-  describe.each(['fi', 'fi-FI', 'sv', 'sv-SE'])('lang="%s"', (lang) => {
+  describe.each(['fi', 'fi-FI', 'sv', 'sv-SE', 'de', 'es', 'fr', 'pt-BR'])('lang="%s"', (lang) => {
     const s = strings(lang);
     const english = new Set(Object.values(LANGS.en).flat().flatMap((t) => [t, t[0].toUpperCase() + t.slice(1)]));
 
@@ -93,16 +99,24 @@ describe('fi/sv strings', () => {
     expect([...c.sr.querySelectorAll('[part=scale-label] span')].map((e) => e.textContent)).toEqual(['Erittäin tyytymätön', 'Erittäin tyytyväinen']);
     const e = mount({ type: 'ces', lang: 'sv' });
     expect(e.btn(7).title).toBe('7 av 7 – mycket lätt');
+    const d = mount({ type: 'csat', lang: 'de' });
+    expect(d.btn(5).title).toBe('5 von 5 – sehr zufrieden');
+    const f = mount({ type: 'csat', lang: 'fr' });
+    expect(f.q('[part=question]').textContent).toBe('Quel est votre niveau de satisfaction\u00a0?');
+    expect(f.btn(1).title).toBe('1 sur 5 – très insatisfait');
+    const p = mount({ type: 'ces', lang: 'pt-BR' });
+    expect([...p.sr.querySelectorAll('[part=scale-label] span')].map((x) => x.textContent)).toEqual(['Muito difícil', 'Muito fácil']);
+    expect(mount({ lang: 'es-MX' }).btn(0).title).toBe('No útil');
   });
 
   it('unknown languages show English and still send the given locale', async () => {
     const net = mockFetch();
-    const m = mount({ lang: 'de-DE' });
+    const m = mount({ lang: 'ja-JP' });
     expect(m.q('[part=question]').textContent).toBe('Was this helpful?');
     expect(m.q('div').getAttribute('lang')).toBe('en');
     m.btn(1).click();
     await flush();
-    expect(net.feedback()[0].body.locale).toBe('de-DE');
+    expect(net.feedback()[0].body.locale).toBe('ja-JP');
   });
 });
 
