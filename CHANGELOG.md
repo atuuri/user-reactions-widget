@@ -6,6 +6,7 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 
 ### Added
 - `impressions="off"` attribute: the element sends no `POST /v1/impressions`; ratings, comments and open feedback are sent as usual. Use one setting per feature, since a feature with impressions off has no response rate. Changing it does not reset the element.
+- German, Spanish, French and Brazilian Portuguese for every built-in string: `lang="de"`, `"es"`, `"fr"` and `"pt"` (or any regional form such as `pt-BR`, `es-MX`, `fr-CA`). Pages that already set one of these as `lang` showed English before and now show the translation.
 
 ## 0.3.0
 
