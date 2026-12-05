@@ -2,6 +2,8 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
 ## 0.4.0
 
 ### Added
