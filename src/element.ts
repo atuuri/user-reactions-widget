@@ -430,8 +430,8 @@ export class UserReactionsElement extends Base {
           if (this.seen || !entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.499)) return;
           this.seen = true;
           this.unwatch();
-          const { type, feature, subject } = this.c!;
-          post(this.attr('endpoint'), '/v1/impressions', this.attr('project-key') || '', clean({ type, feature, subject, client: `widget@${VERSION}` })).catch(
+          const { type, feature, subject, meta } = this.c!;
+          post(this.attr('endpoint'), '/v1/impressions', this.attr('project-key') || '', clean({ type, feature, subject, meta, client: `widget@${VERSION}` })).catch(
             (e) => this.fail(e.code, e.message),
           );
         }),

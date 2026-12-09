@@ -31,6 +31,7 @@ export interface ImpressionPayload {
   type: FeedbackType;
   feature: string;
   subject?: string;
+  meta?: Record<string, string>;
   client?: string;
 }
 

@@ -111,6 +111,20 @@ describe('payloads match the spec examples', () => {
     expect({ ...body, id: thumbsDown.id, client: thumbsDown.client }).toEqual(thumbsDown);
   });
 
+  it('element: the impression equals the withMeta example', async () => {
+    const ex = impressions.examples.withMeta as Record<string, any>;
+    const net = mockFetch();
+    const m = mount({ feature: ex.feature, subject: null, meta: JSON.stringify(ex.meta) });
+    FakeIO.show(m.el);
+    await flush();
+    const body = net.impressions()[0].body;
+    expect({ ...body, client: ex.client }).toEqual(ex);
+  });
+
+  it('rejects impression meta that breaks the Feedback rules', () => {
+    expect(validateRequest('/v1/impressions', { type: 'thumbs', feature: 'f', meta: { n: 1 } }).join('\n')).toContain('expected string');
+  });
+
   it('element: the impression equals the basic example', async () => {
     const ex = impressions.examples.basic as Record<string, any>;
     const net = mockFetch();

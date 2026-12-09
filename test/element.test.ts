@@ -99,6 +99,19 @@ describe('impressions', () => {
     expect(validateRequest('/v1/impressions', imp.body)).toEqual([]);
   });
 
+  it('sends the meta with the impression, as with feedback; invalid meta is left out of both', async () => {
+    const net = mockFetch();
+    const withMeta = mount({ meta: '{"variant":"B","widget":"footer"}' });
+    const invalid = mount({ meta: '{"n":1}' });
+    FakeIO.show(withMeta.el);
+    FakeIO.show(invalid.el);
+    await flush();
+    const [a, b] = net.impressions();
+    expect(a.body.meta).toEqual({ variant: 'B', widget: 'footer' });
+    expect(b.body).not.toHaveProperty('meta');
+    for (const imp of net.impressions()) expect(validateRequest('/v1/impressions', imp.body)).toEqual([]);
+  });
+
   it('observes with a 50% threshold', () => {
     mockFetch();
     mount();
