@@ -6,6 +6,10 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 
 **Breaking:** the `surface` alias, deprecated since 0.3.0, is removed. Rename any `surface="…"` attribute or `sendFeedback({ surface })` option to `feature` before you upgrade, or the element fires `invalid-attribute` and sends nothing. Listeners on `rated` must read `detail.feature`. An ingest server that follows the contract no longer has to accept `surface`, so pages still on widget 0.2.x or older should move to 0.3.0 or later.
 
+### Fixed
+- A `feature` made only of whitespace (`feature=" "`) counts as missing: the element fires `invalid-attribute` and sends nothing, and `sendFeedback` rejects with `invalid-attribute`. Before, it was sent and the server stored it as a feature with a blank name.
+- API contract: `feature` must hold a character other than whitespace (`pattern: '\S'`), in feedback and impressions.
+
 ### Removed
 - The `surface` attribute, the `surface` option of `sendFeedback`, and `surface` in the `rated` event detail. Use `feature`.
 - API contract: the `feature` description no longer says the server accepts `surface` in its place. The schema itself is unchanged (it never listed `surface`).

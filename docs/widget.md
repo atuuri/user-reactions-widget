@@ -23,7 +23,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 |---|---|---|---|
 | `project-key` | yes | string | Public, write-only project key. Sent as `X-Project-Key`. |
 | `type` | yes | `thumbs`, `csat`, `ces`, `open` | Scale to render, or `open` for free text with no rating ([Open feedback](#open-feedback-typeopen)). |
-| `feature` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. |
+| `feature` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. Only whitespace counts as missing. |
 | `subject` | no | string ≤ 200 | What was rated, e.g. message id, order step. |
 | `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment. Invalid → ignored, `invalid-meta` fired. |
 | `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3. Ignored for `open`, which always has a text box. |
@@ -121,7 +121,7 @@ Requests are JSON `POST`s with an `X-Project-Key` header, so browsers send a COR
 
 | `code` | When |
 |---|---|
-| `invalid-attribute` | `project-key` or `feature` missing, `feature`/`subject` too long, or unsupported `type`: nothing is rendered. Missing `endpoint`: renders, but fires this per request. |
+| `invalid-attribute` | `project-key` or `feature` missing (or only whitespace), `feature`/`subject` too long, or unsupported `type`: nothing is rendered. Missing `endpoint`: renders, but fires this per request. |
 | `invalid-meta` | `meta` is not a JSON object of ≤ 20 string values (≤ 200 chars). Ignored; the element still works. |
 | `network` | Request could not be made (offline, DNS, CORS), after the retry. |
 | `http` | Non-2xx response (after the retry for 429/5xx). `message` includes the status. |
@@ -138,7 +138,7 @@ import { sendFeedback } from "@user-reactions/widget";
 const { id } = await sendFeedback({ projectKey, type: "thumbs", score: 0, feature, subject, meta, comment, endpoint });
 ```
 
-For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", feature, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank. Any comment longer than `MAX_COMMENT` (2000, exported) also rejects with `invalid-attribute` and sends nothing.
+For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", feature, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank. A missing, blank or too long `feature` rejects the same way, for every type. Any comment longer than `MAX_COMMENT` (2000, exported) also rejects with `invalid-attribute` and sends nothing.
 
 Same payload and endpoint as the element, with `client: "headless@<version>"`. Optional `id` updates an earlier item. Without `endpoint` it rejects with `invalid-attribute` and sends nothing. Rejects with `ReactionsError` (`code` as above, plus `status` for `http`) after the same retry rule. Importing outside a browser does not register the element.
 

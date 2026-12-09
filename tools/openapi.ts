@@ -18,7 +18,7 @@ export const spec: Schema = parse(readFileSync(SPEC_PATH, 'utf8'));
 
 const KNOWN = new Set([
   '$ref', 'type', 'required', 'properties', 'additionalProperties', 'enum',
-  'minimum', 'maximum', 'minLength', 'maxLength', 'maxProperties', 'format', 'description',
+  'minimum', 'maximum', 'minLength', 'maxLength', 'maxProperties', 'format', 'pattern', 'description',
   'const', 'if', 'then', 'else',
 ]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +54,8 @@ function check(schema: Schema | boolean, v: unknown, at: string, out: string[]) 
     if (s.minLength != null && v.length < s.minLength) out.push(`${at}: shorter than ${s.minLength}`);
     if (s.maxLength != null && v.length > s.maxLength) out.push(`${at}: longer than ${s.maxLength}`);
     if (s.format == 'uuid' && !UUID.test(v)) out.push(`${at}: not a uuid`);
+    // ECMA-262 regex, unanchored, as JSON Schema defines `pattern`.
+    if (s.pattern != null && !new RegExp(s.pattern, 'u').test(v)) out.push(`${at}: does not match ${s.pattern}`);
   } else if (t == 'integer') {
     if (!Number.isInteger(v)) return void out.push(`${at}: expected integer`);
     if (s.minimum != null && (v as number) < s.minimum) out.push(`${at}: below ${s.minimum}`);
