@@ -32,14 +32,6 @@ describe('sendFeedback', () => {
     expect(Object.keys(net.calls[0].body).sort()).toEqual(['client', 'feature', 'id', 'score', 'type']);
   });
 
-  it('accepts the older surface option as feature', async () => {
-    const net = mockFetch();
-    const { feature: _, ...rest } = base;
-    await sendFeedback({ ...rest, surface: 'checkout' });
-    expect(net.calls[0].body).toMatchObject({ feature: 'checkout' });
-    expect(validateRequest('/v1/feedback', net.calls[0].body)).toEqual([]);
-  });
-
   it('type "open" sends the comment and no score, even if one is passed', async () => {
     const net = mockFetch();
     const { id } = await sendFeedback({ ...base, type: 'open', comment: 'Add CSV export', score: 3 as never });

@@ -190,7 +190,7 @@ describe('rating', () => {
     m.btn(0).click();
     expect(seen[0].bubbles).toBe(true);
     expect(seen[0].composed).toBe(true);
-    expect(m.events).toEqual([{ type: 'rated', detail: { id: expect.stringMatching(UUID), type: 'thumbs', score: 0, feature: 'assistant-answer', surface: 'assistant-answer', subject: 'msg_1' } }]);
+    expect(m.events).toEqual([{ type: 'rated', detail: { id: expect.stringMatching(UUID), type: 'thumbs', score: 0, feature: 'assistant-answer', subject: 'msg_1' } }]);
   });
 
   it('changing the rating re-sends with the same id', async () => {
@@ -494,17 +494,14 @@ describe('attributes', () => {
     expect(net.calls).toHaveLength(0);
   });
 
-  it('accepts the older surface attribute as feature; feature wins when both are set', async () => {
+  it('no longer reads the removed surface attribute', async () => {
     const net = mockFetch();
-    const old = mount({ feature: null, surface: 'checkout' });
-    const both = mount({ feature: 'assistant-answer', surface: 'checkout' });
+    const m = mount({ feature: null, surface: 'checkout' });
     await flush();
-    expect([...old.events, ...both.events]).toEqual([]);
-    old.btn(1).click();
-    both.btn(1).click();
-    await flush();
-    expect(net.feedback().map((c) => c.body.feature)).toEqual(['checkout', 'assistant-answer']);
-    expect(old.events[0].detail).toMatchObject({ feature: 'checkout', surface: 'checkout' });
+    expect(m.events).toEqual([{ type: 'error', detail: { code: 'invalid-attribute', message: 'feature is required (max 100 characters)' } }]);
+    expect(m.sr.querySelector('button')).toBeNull();
+    FakeIO.show(m.el);
+    expect(net.calls).toHaveLength(0);
   });
 
   it.each([['{not json'], ['["a"]'], ['{"n":1}'], [JSON.stringify(Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`k${i}`, 'v'])))]])(

@@ -14,8 +14,6 @@ export interface RatedDetail {
   type: FeedbackType;
   score: number;
   feature: string;
-  /** Same value as `feature`, kept for listeners written against 0.2. */
-  surface: string;
   subject?: string;
 }
 export interface CommentedDetail {
@@ -274,7 +272,7 @@ export class UserReactionsElement extends Base {
     this.failed = this.done = this.seen = this.thanked = this.gone = false;
     sr.innerHTML = '';
     const type = this.attr('type') as FeedbackType | undefined;
-    const feature = this.attr('feature') || this.attr('surface');
+    const feature = this.attr('feature');
     const subject = this.attr('subject');
     const problem = !this.attr('project-key')
       ? 'project-key is required'
@@ -490,7 +488,7 @@ export class UserReactionsElement extends Base {
     const ask = c.mode == 'optional' || (c.mode == 'on-negative' && score <= NEG[c.type as RatingType]);
     this.$('form').hidden = !ask;
     this.$('[part=thanks]').textContent = ask ? '' : this.thx();
-    this.emit<RatedDetail>('rated', { id: this.fid, type: c.type, score, feature: c.feature, surface: c.feature, subject: c.subject });
+    this.emit<RatedDetail>('rated', { id: this.fid, type: c.type, score, feature: c.feature, subject: c.subject });
     this.send();
   }
 

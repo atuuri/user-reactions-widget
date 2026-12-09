@@ -34,10 +34,7 @@ export interface ImpressionPayload {
   client?: string;
 }
 
-/** Where in the product. `surface` is accepted as an older name for `feature`. */
-type Feature = { feature: string; surface?: never } | { surface: string; feature?: never };
-
-type SendCommon = Omit<FeedbackPayload, 'id' | 'client' | 'type' | 'score' | 'comment' | 'feature'> & Feature & {
+type SendCommon = Omit<FeedbackPayload, 'id' | 'client' | 'type' | 'score' | 'comment'> & {
   projectKey: string;
   /** Re-use an id to update an earlier item (server upserts). Generated when omitted. */
   id?: string;
@@ -125,7 +122,7 @@ export async function post(endpoint: string | undefined, path: string, projectKe
  * Same payload and endpoint as the element. `open` sends no score and needs a comment. Resolves with the item id; rejects with ReactionsError.
  */
 export async function sendFeedback(options: SendFeedbackOptions): Promise<{ id: string }> {
-  const { projectKey, endpoint, id = uuid(), type, surface, feature = surface!, subject, meta, comment, locale } = options;
+  const { projectKey, endpoint, id = uuid(), type, feature, subject, meta, comment, locale } = options;
   const open = type == 'open';
   if (open && !comment?.trim()) throw new ReactionsError('invalid-attribute', 'comment is required for type "open"');
   // Counted like the textarea's maxlength (UTF-16 code units), never more than the API accepts.
