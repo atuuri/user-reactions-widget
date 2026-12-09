@@ -79,6 +79,12 @@ paths:
                   feature: assistant-answer
                   subject: msg_8f2c
                   client: widget@0.1.0
+              withMeta:
+                value:
+                  type: thumbs
+                  feature: search-results
+                  meta: { widget: result-row, release: "2026.11.2" }
+                  client: widget@0.5.0
       responses:
         "202": { description: Accepted }
         "400": { $ref: "#/components/responses/Invalid" }
@@ -146,6 +152,11 @@ components:
           pattern: '\S'
           description: As in Feedback.
         subject: { type: string, maxLength: 200 }
+        meta:
+          type: object
+          maxProperties: 20
+          additionalProperties: { type: string, maxLength: 200 }
+          description: As in Feedback, so that views can be counted per meta value, such as a variant or where the element sits.
         client: { type: string, maxLength: 50 }
   responses:
     Invalid:

@@ -38,7 +38,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 
 ### Several elements on one feature
 
-Elements with the same `type` and `feature` are counted together: the request carries no instance id, and `placement` is not sent. To tell them apart in reports, give each a `meta` value for where it sits, such as `meta='{"widget":"result-row"}'` and `meta='{"widget":"footer"}'`, or give each its own `feature`. Each element sends its own impression, so ten elements on one page add ten views per page load. Use the same `impressions` setting on every element of a feature ([Impressions opt-out](#impressions-opt-out-impressionsoff)).
+Elements with the same `type` and `feature` are counted together: the request carries no instance id, and `placement` is not sent. To tell them apart in reports, give each a `meta` value for where it sits, such as `meta='{"widget":"result-row"}'` and `meta='{"widget":"footer"}'`, or give each its own `feature`. Each element sends its own impression, with its `meta`, so ten elements on one page add ten views per page load, and a report can count the views of each `meta` value apart. The same works for variants of an experiment: `meta='{"variant":"B"}'` on the elements that show variant B. Which visitor sees which variant is up to the host page. Use the same `impressions` setting on every element of a feature ([Impressions opt-out](#impressions-opt-out-impressionsoff)).
 
 ### Scales and stored scores
 
@@ -62,7 +62,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
 ## Behaviour
 
 1. **Render**: question and buttons. No network calls.
-2. **Impression**: the first time ≥ 50% is visible (IntersectionObserver), one `POST /v1/impressions` per element instance, so the response rate is measurable. None with `impressions="off"`.
+2. **Impression**: the first time ≥ 50% is visible (IntersectionObserver), one `POST /v1/impressions` per element instance, so the response rate is measurable. It carries `type`, `feature`, `subject` and, when valid, the same `meta` as the element's feedback, so views can be counted per meta value. None with `impressions="off"`.
 3. **Rate**: on click, mark the button selected and `POST /v1/feedback` with a client-generated UUID `id`.
 4. **Change rating**: another click re-sends with the **same `id`** (server upserts). Allowed until feedback is final (behaviour 6).
 5. **Comment** (if enabled for that score): textarea limited to `maxlength` characters (default 500, at most the API's 2000): typing and pasting stop there, and from 80% of the limit a `used / max` count (part `count`, e.g. `420 / 500`) shows under the box and describes it for screen readers. Send trims text to the limit, and Send, which re-posts the same `id` with `comment`, then shows thanks.
