@@ -23,9 +23,9 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 |---|---|---|---|
 | `project-key` | yes | string | Public, write-only project key. Sent as `X-Project-Key`. |
 | `type` | yes | `thumbs`, `csat`, `ces`, `open` | Scale to render, or `open` for free text with no rating ([Open feedback](#open-feedback-typeopen)). |
-| `feature` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. |
+| `feature` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. Only whitespace counts as missing. |
 | `subject` | no | string ≤ 200 | What was rated, e.g. message id, order step. |
-| `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment. Invalid → ignored, `invalid-meta` fired. |
+| `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment, or where the element sits when one feature has several ([Several elements on one feature](#several-elements-on-one-feature)). Invalid → ignored, `invalid-meta` fired. |
 | `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3. Ignored for `open`, which always has a text box. |
 | `question` | no | string | Overrides the question. `question=""` hides it; the default text still labels the button group for screen readers. For `open` it relabels the toggle, and an empty value keeps the default. |
 | `maxlength` | no | whole number, default `500` | Longest comment or open feedback, in characters. Capped at the API limit of 2000 (`MAX_COMMENT`); invalid values act as `500`. Changing it applies at once and does not reset. |
@@ -35,6 +35,10 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 | `lang` | no | `en` (default), `fi`, `sv`, `de`, `es`, `fr`, `pt` | Built-in strings, matched by primary subtag (`fi-FI` → `fi`, `pt-BR` → `pt`); other languages show English. Sent as `locale` as given. |
 | `impressions` | no | `on` (default), `off` | `off` sends no `POST /v1/impressions`; feedback is sent as usual ([Impressions opt-out](#impressions-opt-out-impressionsoff)). Case and surrounding spaces are ignored; other values act as `on`. Changing it does not reset. |
 | `endpoint` | yes, until the hosted API launches | URL | API base URL; the element appends `/v1/impressions` and `/v1/feedback`. Without it the element renders, but each request it would send fires `invalid-attribute` instead. |
+
+### Several elements on one feature
+
+Elements with the same `type` and `feature` are counted together: the request carries no instance id, and `placement` is not sent. To tell them apart in reports, give each a `meta` value for where it sits, such as `meta='{"widget":"result-row"}'` and `meta='{"widget":"footer"}'`, or give each its own `feature`. Each element sends its own impression, so ten elements on one page add ten views per page load. Use the same `impressions` setting on every element of a feature ([Impressions opt-out](#impressions-opt-out-impressionsoff)).
 
 ### Scales and stored scores
 
@@ -121,7 +125,7 @@ Requests are JSON `POST`s with an `X-Project-Key` header, so browsers send a COR
 
 | `code` | When |
 |---|---|
-| `invalid-attribute` | `project-key` or `feature` missing, `feature`/`subject` too long, or unsupported `type`: nothing is rendered. Missing `endpoint`: renders, but fires this per request. |
+| `invalid-attribute` | `project-key` or `feature` missing (or only whitespace), `feature`/`subject` too long, or unsupported `type`: nothing is rendered. Missing `endpoint`: renders, but fires this per request. |
 | `invalid-meta` | `meta` is not a JSON object of ≤ 20 string values (≤ 200 chars). Ignored; the element still works. |
 | `network` | Request could not be made (offline, DNS, CORS), after the retry. |
 | `http` | Non-2xx response (after the retry for 429/5xx). `message` includes the status. |
@@ -138,7 +142,7 @@ import { sendFeedback } from "@user-reactions/widget";
 const { id } = await sendFeedback({ projectKey, type: "thumbs", score: 0, feature, subject, meta, comment, endpoint });
 ```
 
-For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", feature, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank. Any comment longer than `MAX_COMMENT` (2000, exported) also rejects with `invalid-attribute` and sends nothing.
+For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", feature, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank. A missing, blank or too long `feature` rejects the same way, for every type. Any comment longer than `MAX_COMMENT` (2000, exported) also rejects with `invalid-attribute` and sends nothing.
 
 Same payload and endpoint as the element, with `client: "headless@<version>"`. Optional `id` updates an earlier item. Without `endpoint` it rejects with `invalid-attribute` and sends nothing. Rejects with `ReactionsError` (`code` as above, plus `status` for `http`) after the same retry rule. Importing outside a browser does not register the element.
 

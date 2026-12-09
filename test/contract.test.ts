@@ -35,6 +35,7 @@ describe('the validator', () => {
     [{ score: 8 }, 'above 7'],
     [{ score: 0.5 }, 'expected integer'],
     [{ feature: '' }, 'shorter than 1'],
+    [{ feature: ' \t ' }, 'does not match'],
     [{ subject: 'x'.repeat(201) }, 'longer than 200'],
     [{ comment: 'x'.repeat(2001) }, 'longer than 2000'],
     [{ meta: { n: 1 } }, 'expected string'],
@@ -79,6 +80,10 @@ describe('open feedback (M4 contract)', () => {
   it('rejects open feedback without a comment', () => {
     const { comment: _, ...rest } = openEx;
     expect(validateRequest('/v1/feedback', rest)).toEqual(['body: missing required "comment"']);
+  });
+
+  it('rejects an impression whose feature is only whitespace', () => {
+    expect(validateRequest('/v1/impressions', { type: 'thumbs', feature: '   ' }).join('\n')).toContain('does not match');
   });
 
   it('accepts an open feedback impression', () => {

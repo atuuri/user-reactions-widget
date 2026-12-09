@@ -481,6 +481,7 @@ describe('attributes', () => {
     [{ 'project-key': null }, 'project-key is required'],
     [{ feature: null }, 'feature is required (max 100 characters)'],
     [{ feature: 'x'.repeat(101) }, 'feature is required (max 100 characters)'],
+    [{ feature: '   ' }, 'feature is required (max 100 characters)'],
     [{ subject: 'x'.repeat(201) }, 'subject is too long (max 200 characters)'],
     [{ type: null }, 'type "" is not supported'],
     [{ type: 'nps' }, 'type "nps" is not supported'],

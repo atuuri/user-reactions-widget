@@ -124,6 +124,7 @@ export async function post(endpoint: string | undefined, path: string, projectKe
 export async function sendFeedback(options: SendFeedbackOptions): Promise<{ id: string }> {
   const { projectKey, endpoint, id = uuid(), type, feature, subject, meta, comment, locale } = options;
   const open = type == 'open';
+  if (!feature?.trim() || feature.length > 100) throw new ReactionsError('invalid-attribute', 'feature is required (max 100 characters)');
   if (open && !comment?.trim()) throw new ReactionsError('invalid-attribute', 'comment is required for type "open"');
   // Counted like the textarea's maxlength (UTF-16 code units), never more than the API accepts.
   if (comment && comment.length > MAX_COMMENT) throw new ReactionsError('invalid-attribute', `comment is longer than ${MAX_COMMENT} characters`);

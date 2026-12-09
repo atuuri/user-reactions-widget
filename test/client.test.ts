@@ -47,6 +47,14 @@ describe('sendFeedback', () => {
     expect(net.calls).toHaveLength(0);
   });
 
+  it.each(['', '   ', 'x'.repeat(101)])('a blank or too long feature (%j) rejects with invalid-attribute and sends nothing', async (feature) => {
+    const net = mockFetch();
+    const err = await sendFeedback({ ...base, feature }).catch((e) => e);
+    expect(err).toBeInstanceOf(ReactionsError);
+    expect(err.code).toBe('invalid-attribute');
+    expect(net.calls).toHaveLength(0);
+  });
+
   it('sends a comment of exactly MAX_COMMENT characters', async () => {
     const net = mockFetch();
     const comment = 'x'.repeat(MAX_COMMENT);

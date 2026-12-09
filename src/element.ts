@@ -276,7 +276,7 @@ export class UserReactionsElement extends Base {
     const subject = this.attr('subject');
     const problem = !this.attr('project-key')
       ? 'project-key is required'
-      : !feature || feature.length > 100
+      : !feature?.trim() || feature.length > 100
         ? 'feature is required (max 100 characters)'
         : (subject?.length ?? 0) > 200
           ? 'subject is too long (max 200 characters)'
