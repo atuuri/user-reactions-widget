@@ -121,7 +121,7 @@ components:
           type: string
           minLength: 1
           maxLength: 100
-          description: Where in the product, e.g. assistant-answer, checkout. Widgets up to 0.2.x send this as surface, so the server also accepts surface in its place.
+          description: Where in the product, e.g. assistant-answer, checkout.
         subject: { type: string, maxLength: 200 }
         meta:
           type: object
@@ -142,7 +142,7 @@ components:
           type: string
           minLength: 1
           maxLength: 100
-          description: As in Feedback. Widgets up to 0.2.x send surface instead.
+          description: As in Feedback.
         subject: { type: string, maxLength: 200 }
         client: { type: string, maxLength: 50 }
   responses:
