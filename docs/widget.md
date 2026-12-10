@@ -5,6 +5,24 @@ Status: draft v1 (2026-11-12). The single source for behaviour, attributes, even
 ## Purpose
 A feedback element that teams drop next to an AI answer or a key flow, inline by default or as a [floating card](#floating-placement-placementfloating) in the corner of the page. It captures a rating, an optional comment (or, with `type="open"`, open feedback with no rating) and the context of what was rated (`feature`, `subject`, `meta`), and sends it to the ingest API (`docs/api/openapi.yaml`). The value is the context, not the buttons.
 
+## Feature, measures, subject and meta
+
+A **feature** is what you measure: an AI answer, search results, checkout. It has up to four measures, one per `type`:
+
+| Measure | `type` |
+|---|---|
+| Is it working? | `thumbs` |
+| Is it efficient? | `ces` (how easy it was) |
+| Is the user satisfied? | `csat` |
+| What did we forget to ask? | `open` |
+
+Two attributes describe each rating within its feature:
+
+- **`subject`**: which item of the feature was measured, such as a message id, a product or a query. Reports rank subjects within the feature, so every subject of a feature should be the same kind of item.
+- **`meta`**: the context it was measured in, such as a release, where the element sits, or an experiment's variant. Reports can show the results for each value side by side.
+
+The rule: **measuring a different thing is a different feature.** Several elements can share a feature when they measure the same thing, for example in different places on a page; tell them apart with `meta` ([Several elements on one feature](#several-elements-on-one-feature)). When two elements rate different kinds of item, such as a search query and a product, give each its own `feature`.
+
 ## Element
 
 ```html
@@ -23,8 +41,8 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 |---|---|---|---|
 | `project-key` | yes | string | Public, write-only project key. Sent as `X-Project-Key`. |
 | `type` | yes | `thumbs`, `csat`, `ces`, `open` | Scale to render, or `open` for free text with no rating ([Open feedback](#open-feedback-typeopen)). |
-| `feature` | yes | string ≤ 100 | Where in the product, e.g. `assistant-answer`, `checkout`. Only whitespace counts as missing. |
-| `subject` | no | string ≤ 200 | What was rated, e.g. message id, order step. |
+| `feature` | yes | string ≤ 100 | What is measured, e.g. `assistant-answer`, `checkout` ([Feature, measures, subject and meta](#feature-measures-subject-and-meta)). Only whitespace counts as missing. |
+| `subject` | no | string ≤ 200 | Which item was rated, e.g. message id, order step; one kind of item per feature. |
 | `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment, or where the element sits when one feature has several ([Several elements on one feature](#several-elements-on-one-feature)). Invalid → ignored, `invalid-meta` fired. |
 | `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3. Ignored for `open`, which always has a text box. |
 | `question` | no | string | Overrides the question. `question=""` hides it; the default text still labels the button group for screen readers. For `open` it relabels the toggle, and an empty value keeps the default. |
@@ -38,7 +56,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 
 ### Several elements on one feature
 
-Elements with the same `type` and `feature` are counted together: the request carries no instance id, and `placement` is not sent. To tell them apart in reports, give each a `meta` value for where it sits, such as `meta='{"widget":"result-row"}'` and `meta='{"widget":"footer"}'`, or give each its own `feature`. Each element sends its own impression, with its `meta`, so ten elements on one page add ten views per page load, and a report can count the views of each `meta` value apart. The same works for variants of an experiment: `meta='{"variant":"B"}'` on the elements that show variant B. Which visitor sees which variant is up to the host page. Use the same `impressions` setting on every element of a feature ([Impressions opt-out](#impressions-opt-out-impressionsoff)).
+Elements with the same `type` and `feature` are counted together: the request carries no instance id, and `placement` is not sent. Share a feature only between elements that measure the same thing ([Feature, measures, subject and meta](#feature-measures-subject-and-meta)), and give each a `meta` value for where it sits, such as `meta='{"widget":"top"}'` and `meta='{"widget":"footer"}'`. Elements that rate different kinds of item need a `feature` each. Each element sends its own impression, with its `meta`, so ten elements on one page add ten views per page load, and a report can count the views of each `meta` value apart. The same works for variants of an experiment: `meta='{"variant":"B"}'` on the elements that show variant B. Which visitor sees which variant is up to the host page. Use the same `impressions` setting on every element of a feature ([Impressions opt-out](#impressions-opt-out-impressionsoff)).
 
 ### Scales and stored scores
 
