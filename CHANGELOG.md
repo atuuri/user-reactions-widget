@@ -9,6 +9,9 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 ### Added
 - The impression carries the element's `meta` (when valid), so views can be counted per meta value, such as a variant or where the element sits. API contract: `meta` on Impression, defined as on Feedback, and an example `withMeta`. An ingest server that does not know it yet answers `400` to such an impression, so update the server before you release this.
 
+### Changed
+- The thumbs question asks whether it worked: "Did this work?" with "It worked" and "It didn't work" (before: "Was this helpful?", "Helpful", "Not helpful"), in every built-in language. A custom `question` is unchanged.
+
 ### Fixed
 - A `feature` made only of whitespace (`feature=" "`) counts as missing: the element fires `invalid-attribute` and sends nothing, and `sendFeedback` rejects with `invalid-attribute`. Before, it was sent and the server stored it as a feature with a blank name.
 - API contract: `feature` must hold a character other than whitespace (`pattern: '\S'`), in feedback and impressions.

@@ -92,8 +92,8 @@ describe('translated strings', () => {
   it('thumbs labels and scale labels/captions use the language', () => {
     mockFetch();
     const t = mount({ lang: 'sv' });
-    expect(t.btn(1).getAttribute('aria-label')).toBe('Till hjälp');
-    expect(t.btn(0).title).toBe('Inte till hjälp');
+    expect(t.btn(1).getAttribute('aria-label')).toBe('Det fungerade');
+    expect(t.btn(0).title).toBe('Det fungerade inte');
     const c = mount({ type: 'csat', lang: 'fi-FI' });
     expect(c.btn(1).getAttribute('aria-label')).toBe('1 / 5 – erittäin tyytymätön');
     expect([...c.sr.querySelectorAll('[part=scale-label] span')].map((e) => e.textContent)).toEqual(['Erittäin tyytymätön', 'Erittäin tyytyväinen']);
@@ -106,13 +106,13 @@ describe('translated strings', () => {
     expect(f.btn(1).title).toBe('1 sur 5 – très insatisfait');
     const p = mount({ type: 'ces', lang: 'pt-BR' });
     expect([...p.sr.querySelectorAll('[part=scale-label] span')].map((x) => x.textContent)).toEqual(['Muito difícil', 'Muito fácil']);
-    expect(mount({ lang: 'es-MX' }).btn(0).title).toBe('No me resultó útil');
+    expect(mount({ lang: 'es-MX' }).btn(0).title).toBe('No funcionó');
   });
 
   it('unknown languages show English and still send the given locale', async () => {
     const net = mockFetch();
     const m = mount({ lang: 'ja-JP' });
-    expect(m.q('[part=question]').textContent).toBe('Was this helpful?');
+    expect(m.q('[part=question]').textContent).toBe('Did this work?');
     expect(m.q('div').getAttribute('lang')).toBe('en');
     m.btn(1).click();
     await flush();
@@ -171,7 +171,7 @@ describe('attribute reset (behaviour 8)', () => {
     expect(m.sr.querySelectorAll('[aria-pressed=true]')).toHaveLength(0);
     expect(m.thanks().textContent).toBe('');
     if (name == 'type') expect(m.sr.querySelectorAll('button[data-s]')).toHaveLength(5);
-    if (name == 'lang') expect(m.q('[part=question]').textContent).toBe('Oliko tästä apua?');
+    if (name == 'lang') expect(m.q('[part=question]').textContent).toBe('Toimiko tämä?');
     if (name == 'question') expect(m.q('[part=question]').textContent).toBe(value);
     FakeIO.show(m.el);
     m.btn(1).click();

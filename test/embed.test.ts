@@ -47,7 +47,7 @@ it.each([
   const el = document.querySelector('user-reactions')!;
   const sr = el.shadowRoot!;
   expect(sr, 'element upgraded').toBeTruthy();
-  expect(sr.querySelector('[part=question]')!.textContent).toBe('Was this helpful?');
+  expect(sr.querySelector('[part=question]')!.textContent).toBe('Did this work?');
 
   (sr.querySelector('button[data-s="0"]') as unknown as HTMLButtonElement).click();
   await window.happyDOM.waitUntilComplete();

@@ -25,12 +25,12 @@ export interface Strings {
 }
 
 const en: Strings = {
-  thumbs: 'Was this helpful?',
+  thumbs: 'Did this work?',
   csat: 'How satisfied are you?',
   ces: 'How easy was this?',
   open: 'Give feedback',
-  up: 'Helpful',
-  down: 'Not helpful',
+  up: 'It worked',
+  down: 'It didn\'t work',
   of: 'of',
   csatPoints: ['very dissatisfied', 'dissatisfied', 'neutral', 'satisfied', 'very satisfied'],
   cesPoints: ['very difficult', 'difficult', 'somewhat difficult', 'neither easy nor difficult', 'somewhat easy', 'easy', 'very easy'],
@@ -42,12 +42,12 @@ const en: Strings = {
 };
 
 const fi: Strings = {
-  thumbs: 'Oliko tästä apua?',
+  thumbs: 'Toimiko tämä?',
   csat: 'Kuinka tyytyväinen olet?',
   ces: 'Kuinka helppoa tämä oli?',
   open: 'Anna palautetta',
-  up: 'Hyödyllinen',
-  down: 'Ei hyödyllinen',
+  up: 'Toimi',
+  down: 'Ei toiminut',
   of: '/',
   csatPoints: ['erittäin tyytymätön', 'tyytymätön', 'neutraali', 'tyytyväinen', 'erittäin tyytyväinen'],
   cesPoints: ['erittäin vaikeaa', 'vaikeaa', 'melko vaikeaa', 'ei helppoa eikä vaikeaa', 'melko helppoa', 'helppoa', 'erittäin helppoa'],
@@ -59,12 +59,12 @@ const fi: Strings = {
 };
 
 const sv: Strings = {
-  thumbs: 'Var detta till hjälp?',
+  thumbs: 'Fungerade det här?',
   csat: 'Hur nöjd är du?',
   ces: 'Hur enkelt var detta?',
   open: 'Ge feedback',
-  up: 'Till hjälp',
-  down: 'Inte till hjälp',
+  up: 'Det fungerade',
+  down: 'Det fungerade inte',
   of: 'av',
   csatPoints: ['mycket missnöjd', 'missnöjd', 'neutral', 'nöjd', 'mycket nöjd'],
   cesPoints: ['mycket svårt', 'svårt', 'ganska svårt', 'varken lätt eller svårt', 'ganska lätt', 'lätt', 'mycket lätt'],
@@ -76,12 +76,12 @@ const sv: Strings = {
 };
 
 const de: Strings = {
-  thumbs: 'War das hilfreich?',
+  thumbs: 'Hat das funktioniert?',
   csat: 'Wie zufrieden sind Sie?',
   ces: 'Wie einfach war das?',
   open: 'Feedback geben',
-  up: 'Hilfreich',
-  down: 'Nicht hilfreich',
+  up: 'Hat funktioniert',
+  down: 'Hat nicht funktioniert',
   of: 'von',
   csatPoints: ['sehr unzufrieden', 'unzufrieden', 'neutral', 'zufrieden', 'sehr zufrieden'],
   cesPoints: ['sehr schwierig', 'schwierig', 'eher schwierig', 'weder einfach noch schwierig', 'eher einfach', 'einfach', 'sehr einfach'],
@@ -93,12 +93,12 @@ const de: Strings = {
 };
 
 const es: Strings = {
-  thumbs: '¿Te resultó útil?',
+  thumbs: '¿Te funcionó?',
   csat: '¿Cuál es tu nivel de satisfacción?',
   ces: '¿Qué tan fácil te resultó?',
   open: 'Danos tu opinión',
-  up: 'Útil',
-  down: 'No me resultó útil',
+  up: 'Funcionó',
+  down: 'No funcionó',
   of: 'de',
   csatPoints: ['muy insatisfecho', 'insatisfecho', 'neutral', 'satisfecho', 'muy satisfecho'],
   cesPoints: ['muy difícil', 'difícil', 'algo difícil', 'ni fácil ni difícil', 'algo fácil', 'fácil', 'muy fácil'],
@@ -111,12 +111,12 @@ const es: Strings = {
 
 // French puts a narrow no-break space (\u202f) before a question mark.
 const fr: Strings = {
-  thumbs: 'Cela vous a-t-il été utile\u202f?',
+  thumbs: 'Cela a-t-il fonctionné\u202f?',
   csat: 'Quel est votre niveau de satisfaction\u202f?',
   ces: 'À quel point était-ce facile\u202f?',
   open: 'Donnez votre avis',
-  up: 'Utile',
-  down: 'Pas utile',
+  up: 'Ça a fonctionné',
+  down: 'Ça n\'a pas fonctionné',
   of: 'sur',
   csatPoints: ['très insatisfait', 'insatisfait', 'neutre', 'satisfait', 'très satisfait'],
   cesPoints: ['très difficile', 'difficile', 'plutôt difficile', 'ni facile ni difficile', 'plutôt facile', 'facile', 'très facile'],
@@ -128,12 +128,12 @@ const fr: Strings = {
 };
 
 const pt: Strings = {
-  thumbs: 'Isso foi útil?',
+  thumbs: 'Isso funcionou?',
   csat: 'Qual é o seu nível de satisfação?',
   ces: 'O quanto isso foi fácil?',
   open: 'Enviar feedback',
-  up: 'Útil',
-  down: 'Não foi útil',
+  up: 'Funcionou',
+  down: 'Não funcionou',
   of: 'de',
   csatPoints: ['muito insatisfeito', 'insatisfeito', 'neutro', 'satisfeito', 'muito satisfeito'],
   cesPoints: ['muito difícil', 'difícil', 'um pouco difícil', 'nem fácil nem difícil', 'um pouco fácil', 'fácil', 'muito fácil'],

@@ -57,7 +57,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
 
 ### Default strings
 
-`src/strings.ts` is the source for every built-in string in en, fi, sv, de, es, fr and pt: questions, "Helpful" / "Not helpful", scale labels, end captions, placeholder, Send and thanks, and for `open` the toggle label ("Give feedback") and its placeholder ("What would you like to tell us?"). `open` uses the same Send and thanks strings as ratings. A custom `question` or `thanks` is shown as given and is not translated. German and French use the formal address (Sie, vous) and Spanish the informal tú; `pt` is written in Brazilian Portuguese and also serves `pt-PT`; Spanish is kept neutral between Spain and Latin America where possible. All languages ship in the one bundle.
+`src/strings.ts` is the source for every built-in string in en, fi, sv, de, es, fr and pt: questions, "It worked" / "It didn't work", scale labels, end captions, placeholder, Send and thanks, and for `open` the toggle label ("Give feedback") and its placeholder ("What would you like to tell us?"). `open` uses the same Send and thanks strings as ratings. A custom `question` or `thanks` is shown as given and is not translated. German and French use the formal address (Sie, vous) and Spanish the informal tú; `pt` is written in Brazilian Portuguese and also serves `pt-PT`; Spanish is kept neutral between Spain and Latin America where possible. All languages ship in the one bundle.
 
 ## Behaviour
 
@@ -156,7 +156,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 
 ## Accessibility
 
-- Labelled buttons ("Helpful", "Not helpful", "1 of 5 – very dissatisfied"), `aria-pressed` on the selected one.
+- Labelled buttons ("It worked", "It didn't work", "1 of 5 – very dissatisfied"), `aria-pressed` on the selected one.
 - Scales are one Tab stop (selected button, else the first). ←/→ and ↑/↓ move focus without selecting, Home/End jump to the ends, Enter/Space select. Thumbs keep both buttons in the Tab order.
 - Open feedback: the toggle is a real `<button>` with `aria-expanded` and `aria-controls`; Escape in the box closes it and returns focus to the toggle.
 - Thanks is announced with `role="status"`. After `replace`, focus that was inside the element moves to the thanks text.

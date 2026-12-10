@@ -23,9 +23,9 @@ describe('render', () => {
     const net = mockFetch();
     const m = mount();
     await flush();
-    expect(m.q('[part=question]').textContent).toBe('Was this helpful?');
-    expect(m.btn(1).getAttribute('aria-label')).toBe('Helpful');
-    expect(m.btn(0).getAttribute('aria-label')).toBe('Not helpful');
+    expect(m.q('[part=question]').textContent).toBe('Did this work?');
+    expect(m.btn(1).getAttribute('aria-label')).toBe('It worked');
+    expect(m.btn(0).getAttribute('aria-label')).toBe("It didn't work");
     for (const s of [0, 1] as const) {
       expect(m.btn(s).tagName).toBe('BUTTON');
       expect(m.btn(s).getAttribute('aria-pressed')).toBe('false');
@@ -55,9 +55,9 @@ describe('render', () => {
     const m = mount({ question: '' });
     const q = m.q('[part=question]') as HTMLElement;
     expect(q.hidden).toBe(true);
-    expect(q.textContent).toBe('Was this helpful?');
+    expect(q.textContent).toBe('Did this work?');
     expect(m.sr.querySelector('[role=group]')!.getAttribute('aria-labelledby')).toBe(q.id);
-    expect(m.btn(1).getAttribute('aria-label')).toBe('Helpful');
+    expect(m.btn(1).getAttribute('aria-label')).toBe('It worked');
   });
 
   it('shows the default question when the attribute is absent', () => {
