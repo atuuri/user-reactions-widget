@@ -2,6 +2,8 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
 ## 0.5.0
 
 **Breaking:** the `surface` alias, deprecated since 0.3.0, is removed. Rename any `surface="…"` attribute or `sendFeedback({ surface })` option to `feature` before you upgrade, or the element fires `invalid-attribute` and sends nothing. Listeners on `rated` must read `detail.feature`. An ingest server that follows the contract no longer has to accept `surface`, so pages still on widget 0.2.x or older should move to 0.3.0 or later.
