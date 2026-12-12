@@ -82,3 +82,19 @@ it('the built bundle renders csat and ces scales on a plain page', async () => {
   expect(errors).toEqual([]);
   await window.happyDOM.close();
 });
+
+it('UserReactions.setStrings in the built bundle updates elements already rendered, and later ones', async () => {
+  // happy-dom keeps a script's top-level `var` out of `window`, unlike a browser, so the page hands it over itself.
+  const strings = `UserReactions.setStrings('en', { thumbs: 'Useful?' }); UserReactions.setStrings('nl', { thumbs: 'Was dit nuttig?' });`;
+  const { window, document, posts, errors } = await page(
+    `<!doctype html><html><body>${ELEMENT}<script>BUNDLE;window.UserReactions=UserReactions</script><script>${strings}</script>${ELEMENT.replace('<user-reactions', '<user-reactions lang="nl"')}</body></html>`,
+  );
+  const [en, nl] = [...document.querySelectorAll('user-reactions')].map((el) => el.shadowRoot!);
+  expect(en.querySelector('[part=question]')!.textContent).toBe('Useful?');
+  expect(nl.querySelector('[part=question]')!.textContent).toBe('Was dit nuttig?');
+  (en.querySelector('button[data-s="1"]') as unknown as HTMLButtonElement).click();
+  await window.happyDOM.waitUntilComplete();
+  expect(posts.map((p) => p.body)).toEqual([expect.objectContaining({ type: 'thumbs', score: 1 })]);
+  expect(errors).toEqual([]);
+  await window.happyDOM.close();
+});

@@ -56,6 +56,8 @@ function mockApi(): Plugin {
   };
 }
 
+const PRIVATE = /^(closer|floating|arm|dismiss|thx|guard|unwatch|watch|rove|expand|refresh|thanked|gone|ptr|fid|gen|failed|init|attr|emit|fail|keep|buttons|hover|timer|seen|sr|io)$/;
+
 export default defineConfig({
   plugins: [mockApi()],
   // Single source of the version: package.json (bumped by `npm version`).
@@ -71,6 +73,10 @@ export default defineConfig({
       formats: ['es', 'iife'],
       fileName: (format) => (format == 'es' ? 'user-reactions.mjs' : 'user-reactions.js'),
     },
+    // Shortens the element's private members in the bundles (about 90 B gzip). Only names listed here are renamed,
+    // and each must be used solely as `this.<name>` inside UserReactionsElement: never a public member, a DOM
+    // property, a payload field or an event detail field. test/embed.test.ts runs the built bundle.
+    rolldownOptions: { output: { minify: { mangleProps: { include: PRIVATE } } } },
   },
   test: {
     environment: 'happy-dom',

@@ -5,7 +5,7 @@
 // element reads on light and dark pages without configuration.
 
 import { type ErrorCode, type FeedbackPayload, type FeedbackType, type Meta, type RatingType, MAX_COMMENT, VERSION, clean, post, uuid } from './client.js';
-import { type Strings, language, strings } from './strings.js';
+import { type Strings, language, merge, strings } from './strings.js';
 
 export const TAG = 'user-reactions';
 
@@ -99,6 +99,23 @@ const CSS =
   `@media (prefers-reduced-motion:no-preference){button{transition:border-color .15s,box-shadow .15s,color .15s}.d{animation:f .25s}${F}{animation:u .25s}` +
   `@keyframes f{from{opacity:0}}@keyframes u{from{opacity:0;transform:translateY(1em)}}}`;
 
+/** Connected elements, re-rendered when a site changes strings with setStrings(). */
+const live = new Set<UserReactionsElement>();
+
+/**
+ * Site-supplied strings: overrides any built-in string of a language, or adds a language the element does not ship.
+ * `setStrings('en', { send: 'Submit' })`, `setStrings('nl', { thumbs: 'Was dit nuttig?', … })`. Strings left out keep
+ * the built-in text (English for a new language). Elements already on the page pick the change up unless they have
+ * been rated or typed into. Invalid input is ignored; this never throws.
+ */
+export function setStrings(lang: string, custom: Partial<Strings>) {
+  try {
+    if (merge(lang, custom)) for (const e of live) e.refresh();
+  } catch {
+    /* never break the host page */
+  }
+}
+
 // Lets `import "user-reactions"` succeed outside a browser (Node, SSR) for the headless client.
 const Base = (typeof HTMLElement == 'undefined' ? class {} : HTMLElement) as typeof HTMLElement;
 
@@ -127,6 +144,7 @@ export class UserReactionsElement extends Base {
 
   connectedCallback() {
     this.guard(() => {
+      live.add(this);
       if (!this.sr) {
         const sr = (this.sr = this.attachShadow({ mode: 'open' }));
         // Floating card: Escape closes it (Escape in an open feedback box closes the box first);
@@ -167,9 +185,19 @@ export class UserReactionsElement extends Base {
 
   disconnectedCallback() {
     this.guard(() => {
+      live.delete(this);
       this.unwatch();
       clearTimeout(this.timer);
     });
+  }
+
+  /** @internal Strings changed (setStrings): render again if nothing was rated or typed yet. The impression is not sent twice. */
+  refresh() {
+    if (!this.c || this.score != null || this.done || this.gone || this.$<HTMLTextAreaElement>('textarea').value) return;
+    const seen = this.seen;
+    this.init();
+    this.seen = seen;
+    this.watch();
   }
 
   /** The close button exists only while floating, last in the Tab order. */
@@ -307,7 +335,11 @@ export class UserReactionsElement extends Base {
     // novalidate: text over a lowered maxlength must not block Send with a native tooltip; submit() trims it.
     const form = `<form ${ln} novalidate hidden><textarea part="comment" id="t" aria-describedby="n"></textarea><span part="count" id="n" hidden></span><button part="send" type="submit"></button></form>`;
     const ta = () => this.$<HTMLTextAreaElement>('textarea');
-    const onSubmit = () => {
+    // Shared end of both renders: text box label, Send, close button and the form's listeners.
+    const onSubmit = (label: string) => {
+      ta().placeholder = label;
+      ta().setAttribute('aria-label', label);
+      this.$('[part=send]').textContent = s.send;
       this.closer();
       ta().addEventListener('input', () => this.guard(() => this.count()));
       this.count();
@@ -324,10 +356,7 @@ export class UserReactionsElement extends Base {
         `<span part="thanks" role="status"></span></div>${form}`;
       this.$('[part=toggle]').textContent = this.attr('question') || s.open;
       this.$('[part=toggle]').addEventListener('click', () => this.guard(() => this.expand(!!this.$('form').hidden)));
-      ta().placeholder = s.openPlaceholder;
-      ta().setAttribute('aria-label', s.openPlaceholder);
-      this.$('[part=send]').textContent = s.send;
-      return onSubmit();
+      return onSubmit(s.openPlaceholder);
     }
 
     // Thumbs: 👍 (1) then 👎 (0). Scales: 1..max, one Tab stop (roving tabindex) and end captions.
@@ -361,10 +390,7 @@ export class UserReactionsElement extends Base {
       b.title = label;
       b.addEventListener('click', () => this.guard(() => this.rate(+b.dataset.s!)));
     }
-    ta().placeholder = s.placeholder;
-    ta().setAttribute('aria-label', s.placeholder);
-    this.$('[part=send]').textContent = s.send;
-    onSubmit();
+    onSubmit(s.placeholder);
   }
 
   /** Open feedback: shows or hides the text box. Opening focuses it; closing keeps the text and returns focus to the toggle. */

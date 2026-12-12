@@ -1,6 +1,25 @@
 // SPDX-License-Identifier: MIT
 // Demo host page logic: renders a fake chat, reacts to widget events (chat and help article)
 // and shows mock API traffic.
+import { setStrings } from '../src/index';
+
+// A language the widget does not ship, supplied by the host page (docs/widget.md → Custom strings).
+setStrings('nl', {
+  thumbs: 'Was dit nuttig?',
+  csat: 'Hoe tevreden bent u?',
+  ces: 'Hoe makkelijk was dit?',
+  open: 'Feedback geven',
+  up: 'Nuttig',
+  down: 'Niet nuttig',
+  of: 'van',
+  csatPoints: ['zeer ontevreden', 'ontevreden', 'neutraal', 'tevreden', 'zeer tevreden'],
+  cesPoints: ['zeer moeilijk', 'moeilijk', 'enigszins moeilijk', 'niet makkelijk, niet moeilijk', 'enigszins makkelijk', 'makkelijk', 'zeer makkelijk'],
+  placeholder: 'Vertel ons meer (optioneel)',
+  openPlaceholder: 'Wat wilt u ons vertellen?',
+  send: 'Verzenden',
+  thanks: 'Bedankt voor uw feedback',
+  close: 'Sluiten',
+});
 
 const QA: [string, string][] = [
   ['How do I reset my password?', 'Open Settings → Security and choose “Reset password”. We email you a link that is valid for 30 minutes.'],

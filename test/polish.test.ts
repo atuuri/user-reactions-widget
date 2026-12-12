@@ -64,7 +64,10 @@ describe('translated strings', () => {
     ['pt-BR', 'pt'],
     ['pt_PT', 'pt'],
     ['en-GB', 'en'],
-    ['ja', 'en'],
+    ['it-CH', 'it'],
+    ['ja', 'ja'],
+    ['ja-JP', 'ja'],
+    ['nl', 'en'],
     ['constructor', 'en'],
     ['', 'en'],
     [undefined, 'en'],
@@ -73,7 +76,7 @@ describe('translated strings', () => {
     expect(strings(lang)).toBe(LANGS[expected]);
   });
 
-  describe.each(['fi', 'fi-FI', 'sv', 'sv-SE', 'de', 'es', 'fr', 'pt-BR'])('lang="%s"', (lang) => {
+  describe.each(['fi', 'fi-FI', 'sv', 'sv-SE', 'de', 'es', 'fr', 'pt-BR', 'it', 'ja-JP'])('lang="%s"', (lang) => {
     const s = strings(lang);
     const english = new Set(Object.values(LANGS.en).flat().flatMap((t) => [t, t[0].toUpperCase() + t.slice(1)]));
 
@@ -107,16 +110,24 @@ describe('translated strings', () => {
     const p = mount({ type: 'ces', lang: 'pt-BR' });
     expect([...p.sr.querySelectorAll('[part=scale-label] span')].map((x) => x.textContent)).toEqual(['Muito difícil', 'Muito fácil']);
     expect(mount({ lang: 'es-MX' }).btn(0).title).toBe('No me resultó útil');
+    const i = mount({ type: 'csat', lang: 'it' });
+    expect(i.q('[part=question]').textContent).toBe('Qual è il tuo livello di soddisfazione?');
+    expect(i.btn(5).title).toBe('5 su 5 – molto soddisfatto');
+    const j = mount({ type: 'ces', lang: 'ja' });
+    expect(j.q('[part=question]').textContent).toBe('どのくらい簡単でしたか？');
+    expect(j.btn(1).title).toBe('1 / 7 – 非常に難しい');
+    expect([...j.sr.querySelectorAll('[part=scale-label] span')].map((x) => x.textContent)).toEqual(['非常に難しい', '非常に簡単']);
+    expect(mount({ lang: 'ja' }).btn(1).title).toBe('役に立った');
   });
 
   it('unknown languages show English and still send the given locale', async () => {
     const net = mockFetch();
-    const m = mount({ lang: 'ja-JP' });
+    const m = mount({ lang: 'nl-NL' });
     expect(m.q('[part=question]').textContent).toBe('Was this helpful?');
     expect(m.q('div').getAttribute('lang')).toBe('en');
     m.btn(1).click();
     await flush();
-    expect(net.feedback()[0].body.locale).toBe('ja-JP');
+    expect(net.feedback()[0].body.locale).toBe('nl-NL');
   });
 });
 
