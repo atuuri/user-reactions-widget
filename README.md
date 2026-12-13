@@ -27,7 +27,6 @@ Or `npm install @user-reactions/widget`, then `import "@user-reactions/widget";`
 - For a card in the bottom-right corner instead of inline, add `placement="floating"` and put the element at the end of `<body>` (from 0.2.0).
 - Upgrading from 0.2: requests now send `feature` instead of `surface`, so your server must accept `feature` (API contract 0.2.0) first. Rename any `surface` attribute to `feature`: the old name is no longer read from 0.5.0. Comments are now limited to 500 characters by default; add `maxlength="2000"` for the old limit.
 - Upgrading from 0.4: impressions now carry the element's `meta`, so your server must accept `meta` on `/v1/impressions` first (see the API contract), or impressions from elements with `meta` fail with HTTP 400. `surface` is no longer read: use `feature`.
-- Unreleased (after 0.5.0): Italian and Japanese (`lang="it"`, `lang="ja"`), and `UserReactions.setStrings(lang, strings)` to change any built-in string or add your own language; see [Custom strings](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md#custom-strings-setstrings).
 - Pin the version in the script tag. For a fixed file, add the `integrity` hash from the [release notes](https://github.com/atuuri/user-reactions-widget/releases).
 - Your server must allow CORS preflight from the page origin with the `Content-Type` and `X-Project-Key` headers.
 
@@ -36,6 +35,49 @@ document.addEventListener("user-reactions:rated", (e) => {
   if (e.detail.score === 0) offerRegenerate(e.detail.subject);
 });
 ```
+
+## Languages and custom strings
+
+Built in: English (default), Finnish, Swedish, German, Spanish, French and Portuguese. Set `lang="fi"` (or a regional form such as `pt-BR`) on the element. From the release after 0.5.0 you can supply any other language yourself, or change the built-in wording, with `setStrings`. Call it once per page, before or after the elements are rendered:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@VERSION/dist/user-reactions.js"></script>
+<script>
+  // Supply a language the element does not ship. Strings you leave out stay English.
+  UserReactions.setStrings("nl", {
+    thumbs: "Was dit nuttig?",          // question for type="thumbs"
+    csat: "Hoe tevreden bent u?",       // question for type="csat"
+    ces: "Hoe makkelijk was dit?",      // question for type="ces"
+    open: "Feedback geven",             // toggle for type="open"
+    up: "Nuttig",
+    down: "Niet nuttig",
+    of: "van",                          // "1 van 5" in scale button labels
+    csatPoints: ["zeer ontevreden", "ontevreden", "neutraal", "tevreden", "zeer tevreden"],
+    cesPoints: ["zeer moeilijk", "moeilijk", "enigszins moeilijk", "niet makkelijk, niet moeilijk",
+      "enigszins makkelijk", "makkelijk", "zeer makkelijk"],
+    placeholder: "Vertel ons meer (optioneel)",
+    openPlaceholder: "Wat wilt u ons vertellen?",
+    send: "Verzenden",
+    thanks: "Bedankt voor uw feedback",
+    close: "Sluiten",                   // close button of the floating card
+  });
+
+  // Change single strings of a built-in language ("en" also covers elements without lang).
+  UserReactions.setStrings("en", { thumbs: "Did this answer your question?", send: "Submit" });
+
+  // A regional form starts from its base language: give only what differs.
+  UserReactions.setStrings("pt-PT", { thumbs: "Isto foi útil?" });
+</script>
+
+<user-reactions lang="nl" project-key="pk_live_xxx" type="thumbs" feature="help-article"
+  endpoint="https://your-api.example"></user-reactions>
+```
+
+With npm: `import { setStrings } from "@user-reactions/widget";` and the same calls; the `Strings` type lists the keys.
+
+- `csatPoints` needs exactly 5 labels and `cesPoints` exactly 7, lowest score first. Entries of the wrong kind are ignored.
+- The `question` and `thanks` attributes still override the text for a single element.
+- Nothing is stored or sent: the strings stay in the page. Details in [Custom strings](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md#custom-strings-setstrings).
 
 ## Development
 

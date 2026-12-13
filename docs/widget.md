@@ -50,7 +50,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 | `after-send` | no | `replace` (default), `keep` | After the final send, `replace` leaves only the thanks text; `keep` keeps the question and buttons (0.1 behaviour). Unknown values act as `replace`. Read when feedback becomes final; changing it does not reset. |
 | `thanks` | no | string | Overrides the thanks text in both modes, shown as given and not translated. An empty value keeps the default. Changing it does not reset. |
 | `placement` | no | `inline` (default), `floating` | `floating` shows the element as a card fixed to the bottom-right corner ([Floating placement](#floating-placement-placementfloating)). Unknown values act as `inline`. Changing it does not reset. |
-| `lang` | no | `en` (default), `fi`, `sv`, `de`, `es`, `fr`, `pt`, `it`, `ja`, or a language added with `setStrings` | Built-in strings, matched by primary subtag (`fi-FI` → `fi`, `pt-BR` → `pt`); a tag registered with [`setStrings`](#custom-strings-setstrings) matches in full first (`pt-PT`). Other languages show English. Sent as `locale` as given. |
+| `lang` | no | `en` (default), `fi`, `sv`, `de`, `es`, `fr`, `pt`, or a language added with `setStrings` | Built-in strings, matched by primary subtag (`fi-FI` → `fi`, `pt-BR` → `pt`); a tag registered with [`setStrings`](#custom-strings-setstrings) matches in full first (`pt-PT`). Other languages show English. Sent as `locale` as given. |
 | `impressions` | no | `on` (default), `off` | `off` sends no `POST /v1/impressions`; feedback is sent as usual ([Impressions opt-out](#impressions-opt-out-impressionsoff)). Case and surrounding spaces are ignored; other values act as `on`. Changing it does not reset. |
 | `endpoint` | yes, until the hosted API launches | URL | API base URL; the element appends `/v1/impressions` and `/v1/feedback`. Without it the element renders, but each request it would send fires `invalid-attribute` instead. |
 
@@ -75,7 +75,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
 
 ### Default strings
 
-`src/strings.ts` is the source for every built-in string in en, fi, sv, de, es, fr, pt, it and ja: questions, "Helpful" / "Not helpful", scale labels, end captions, placeholder, Send and thanks, and for `open` the toggle label ("Give feedback") and its placeholder ("What would you like to tell us?"). `open` uses the same Send and thanks strings as ratings. A custom `question` or `thanks` is shown as given and is not translated. German and French use the formal address (Sie, vous), Spanish and Italian the informal tú/tu, and Japanese the polite form (です/ます) with full-width punctuation; `pt` is written in Brazilian Portuguese and also serves `pt-PT`; Spanish is kept neutral between Spain and Latin America where possible. All languages ship in the one bundle. A site changes any of these strings, or adds a language, with [`setStrings`](#custom-strings-setstrings).
+`src/strings.ts` is the source for every built-in string in en, fi, sv, de, es, fr and pt: questions, "Helpful" / "Not helpful", scale labels, end captions, placeholder, Send and thanks, and for `open` the toggle label ("Give feedback") and its placeholder ("What would you like to tell us?"). `open` uses the same Send and thanks strings as ratings. A custom `question` or `thanks` is shown as given and is not translated. German and French use the formal address (Sie, vous) and Spanish the informal tú; `pt` is written in Brazilian Portuguese and also serves `pt-PT`; Spanish is kept neutral between Spain and Latin America where possible. All languages ship in the one bundle. A site changes any of these strings, or adds a language, with [`setStrings`](#custom-strings-setstrings).
 
 ## Behaviour
 
@@ -240,7 +240,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 6. **M6 Floating placement** – done (0.2.0; moved from 0.3.0): `placement="floating"` shows a card in the bottom-right corner; `inline` stays the default ([Floating placement](#floating-placement-placementfloating)). New `close` string in fi/sv for native review. Demo example and README note.
 7. **Rename `surface` to `feature`** – done (0.3.0): attribute, `sendFeedback` option, `rated` event detail and the request field (API contract 0.2.0); `surface` was a silent alias through 0.4.0 and is removed in 0.5.0. Needs the ingest server to accept `feature` before release.
 8. **Impressions opt-out** – done (0.4.0): `impressions="off"` ([below](#impressions-opt-out-impressionsoff)).
-10. **Two more languages and custom strings**: Italian and Japanese (`it`, `ja`) built in, and `setStrings` for site-supplied strings ([Custom strings](#custom-strings-setstrings)). To stay within 8 kB, built-in languages are stored as one packed string each and the element's private member names are shortened in the bundles (`vite.config.ts`). Native-speaker review of it/ja pending. Demo locale picker lists them, plus Dutch added through `setStrings`.
+10. **Custom strings**: `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
 9. **More languages** – done (0.4.0): German, Spanish, French and Brazilian Portuguese (`de`, `es`, `fr`, `pt`) for every built-in string, in the same bundle and within the 8 kB budget. Native-speaker review pending. Demo locale picker lists them.
 
 ## Acceptance criteria (M6)
@@ -299,7 +299,6 @@ Left for later: a feedback flag such as `impressions: false` (an API contract ch
 
 ## Acceptance criteria (custom strings)
 
-- `lang="it"` and `lang="ja"` (and regional forms) translate every visible string and label.
 - `setStrings("en", { send: "Submit" })` changes that string for every element without a `lang`; other strings and languages are unchanged.
 - `setStrings("nl", …)` makes `lang="nl"` and `lang="nl-BE"` use the given strings, with English for the ones left out.
 - `setStrings("pt-PT", …)` applies to `pt-PT` only, on top of `pt`.

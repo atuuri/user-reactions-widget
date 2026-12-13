@@ -63,9 +63,7 @@ describe('render', () => {
     ['es', 'Danos tu opinión', '¿Qué te gustaría contarnos?'],
     ['fr-FR', 'Donnez votre avis', 'Que souhaitez-vous nous dire\u202f?'],
     ['pt-BR', 'Enviar feedback', 'O que você gostaria de nos contar?'],
-    ['it', 'Lascia un feedback', 'Cosa vorresti dirci?'],
-    ['ja-JP', 'フィードバックを送る', 'ご意見をお聞かせください'],
-    ['nl', 'Give feedback', 'What would you like to tell us?'],
+    ['ja', 'Give feedback', 'What would you like to tell us?'],
   ])('lang="%s" uses the built-in strings', (lang, label, placeholder) => {
     mockFetch();
     const m = open({ lang });

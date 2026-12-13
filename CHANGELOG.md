@@ -5,12 +5,8 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 ## Unreleased
 
 ### Added
-- Italian and Japanese for every built-in string: `lang="it"` and `lang="ja"` (or a regional form such as `it-CH`, `ja-JP`). Pages that already set one of these as `lang` showed English before and now show the translation.
 - `setStrings(lang, strings)` (`UserReactions.setStrings` with the script tag): a site can change any built-in string, add a language the element does not ship (strings left out stay English), or adjust a regional form such as `pt-PT`. Elements already on the page pick the change up unless they have been rated or typed into. The `question` and `thanks` attributes still win for their element. No API change. See [Custom strings](docs/widget.md#custom-strings-setstrings).
 - The `Strings` type is exported.
-
-### Changed
-- Build: the element's private members have shortened names in the published bundles, to stay within the 8 kB budget. Code that reached into private members of `UserReactionsElement` (never supported) no longer works.
 
 ## 0.5.0
 

@@ -335,11 +335,7 @@ export class UserReactionsElement extends Base {
     // novalidate: text over a lowered maxlength must not block Send with a native tooltip; submit() trims it.
     const form = `<form ${ln} novalidate hidden><textarea part="comment" id="t" aria-describedby="n"></textarea><span part="count" id="n" hidden></span><button part="send" type="submit"></button></form>`;
     const ta = () => this.$<HTMLTextAreaElement>('textarea');
-    // Shared end of both renders: text box label, Send, close button and the form's listeners.
-    const onSubmit = (label: string) => {
-      ta().placeholder = label;
-      ta().setAttribute('aria-label', label);
-      this.$('[part=send]').textContent = s.send;
+    const onSubmit = () => {
       this.closer();
       ta().addEventListener('input', () => this.guard(() => this.count()));
       this.count();
@@ -356,7 +352,10 @@ export class UserReactionsElement extends Base {
         `<span part="thanks" role="status"></span></div>${form}`;
       this.$('[part=toggle]').textContent = this.attr('question') || s.open;
       this.$('[part=toggle]').addEventListener('click', () => this.guard(() => this.expand(!!this.$('form').hidden)));
-      return onSubmit(s.openPlaceholder);
+      ta().placeholder = s.openPlaceholder;
+      ta().setAttribute('aria-label', s.openPlaceholder);
+      this.$('[part=send]').textContent = s.send;
+      return onSubmit();
     }
 
     // Thumbs: 👍 (1) then 👎 (0). Scales: 1..max, one Tab stop (roving tabindex) and end captions.
@@ -390,7 +389,10 @@ export class UserReactionsElement extends Base {
       b.title = label;
       b.addEventListener('click', () => this.guard(() => this.rate(+b.dataset.s!)));
     }
-    onSubmit(s.placeholder);
+    ta().placeholder = s.placeholder;
+    ta().setAttribute('aria-label', s.placeholder);
+    this.$('[part=send]').textContent = s.send;
+    onSubmit();
   }
 
   /** Open feedback: shows or hides the text box. Opening focuses it; closing keeps the text and returns focus to the toggle. */
