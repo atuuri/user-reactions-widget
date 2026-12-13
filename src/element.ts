@@ -105,8 +105,8 @@ const live = new Set<UserReactionsElement>();
 /**
  * Site-supplied strings: overrides any built-in string of a language, or adds a language the element does not ship.
  * `setStrings('en', { send: 'Submit' })`, `setStrings('nl', { thumbs: 'Was dit nuttig?', … })`. Strings left out keep
- * the built-in text (English for a new language). Elements already on the page pick the change up unless they have
- * been rated or typed into. Invalid input is ignored; this never throws.
+ * the built-in text (English for a new language). Elements already on the page whose strings changed pick the change
+ * up unless they are in use (rated, typed into, focused or open). Invalid input is ignored; this never throws.
  */
 export function setStrings(lang: string, custom: Partial<Strings>) {
   try {
@@ -166,6 +166,7 @@ export class UserReactionsElement extends Base {
         on('focusout', () => setTimeout(() => this.guard(() => this.arm())));
         this.init();
       } else if (this.gone) this.init(); // re-added after a dismissal: a new instance
+      else this.refresh(); // strings may have changed while it was detached
       this.arm();
       this.watch();
     });
@@ -191,13 +192,21 @@ export class UserReactionsElement extends Base {
     });
   }
 
-  /** @internal Strings changed (setStrings): render again if nothing was rated or typed yet. The impression is not sent twice. */
+  /**
+   * @internal setStrings() was called: render again if this element's strings changed and it is not in use
+   * (rated, typed into, focused, or its text box open), so focus and typed text are never lost. The impression is not sent twice.
+   */
   refresh() {
-    if (!this.c || this.score != null || this.done || this.gone || this.$<HTMLTextAreaElement>('textarea').value) return;
-    const seen = this.seen;
-    this.init();
-    this.seen = seen;
-    this.watch();
+    this.guard(() => {
+      const c = this.c;
+      const f = this.$<HTMLFormElement>('form');
+      if (!c || this.score != null || this.done || this.gone || this.sr!.activeElement || (c.type == 'open' && !f.hidden) || this.$<HTMLTextAreaElement>('textarea').value) return;
+      if (JSON.stringify(strings(this.attr('lang'))) == JSON.stringify(c.s)) return;
+      const seen = this.seen;
+      this.init();
+      this.seen = seen;
+      if (this.isConnected) this.watch();
+    });
   }
 
   /** The close button exists only while floating, last in the Tab order. */

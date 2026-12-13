@@ -38,7 +38,7 @@ document.addEventListener("user-reactions:rated", (e) => {
 
 ## Languages and custom strings
 
-Built in: English (default), Finnish, Swedish, German, Spanish, French and Portuguese. Set `lang="fi"` (or a regional form such as `pt-BR`) on the element. From the release after 0.5.0 you can supply any other language yourself, or change the built-in wording, with `setStrings`. Call it once per page, before or after the elements are rendered:
+Built in: English (default), Finnish, Swedish, German, Spanish, French and Portuguese. Set `lang="fi"` (or a regional form such as `pt-BR`) on the element. From the release after 0.5.0 you can supply any other language yourself, or change the built-in wording, with `setStrings`. Call it at page load, once for each language you add or change, before or after the elements are rendered and in any order:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@VERSION/dist/user-reactions.js"></script>

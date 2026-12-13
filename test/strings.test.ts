@@ -2,10 +2,10 @@
 // M10 Custom strings: setStrings() overrides built-in strings and adds languages the element does not ship.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setStrings } from '../src/index';
-import { LANGS, type Strings } from '../src/strings';
+import { CUSTOM, LANGS, type Strings, strings } from '../src/strings';
 import { FakeIO, comment, flush, mount, mockFetch } from './helpers';
 
-const BUILT_IN = { ...LANGS };
+const BUILT_IN = structuredClone({ ...LANGS });
 
 beforeEach(() => {
   FakeIO.all = [];
@@ -14,8 +14,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   document.body.innerHTML = '';
-  for (const k of Object.keys(LANGS)) delete LANGS[k];
-  Object.assign(LANGS, BUILT_IN);
+  for (const k of Object.keys(CUSTOM)) delete CUSTOM[k];
 });
 
 const question = (m: ReturnType<typeof mount>) => m.q('[part=question]').textContent;
@@ -138,17 +137,6 @@ describe('setStrings', () => {
     expect(question(rated)).toBe('Useful?');
   });
 
-  it('removed elements are not touched', () => {
-    mockFetch();
-    const m = mount();
-    m.el.remove();
-    setStrings('en', { thumbs: 'Useful?' });
-    expect(question(m)).toBe('Was this helpful?');
-    document.body.append(m.el);
-    m.el.setAttribute('subject', 'x');
-    expect(question(m)).toBe('Useful?');
-  });
-
   it('ignores entries of the wrong kind and unknown keys', () => {
     mockFetch();
     setStrings('en', {
@@ -160,20 +148,118 @@ describe('setStrings', () => {
       extra: 'x',
       close: 'Dismiss',
     } as unknown as Partial<Strings>);
-    expect(LANGS.en).toEqual({ ...BUILT_IN.en, close: 'Dismiss' });
+    expect(strings('en')).toEqual({ ...BUILT_IN.en, close: 'Dismiss' });
     setStrings('en', { csatPoints: ['a', 'b', 'c', 'd', 5] } as unknown as Partial<Strings>);
-    expect(LANGS.en.csatPoints).toEqual(BUILT_IN.en.csatPoints);
+    expect(strings('en').csatPoints).toEqual(BUILT_IN.en.csatPoints);
+    // The built-in table itself is never changed.
+    expect({ ...LANGS }).toEqual(BUILT_IN);
   });
 
   it.each([['', {}], ['<b>', { send: 'x' }], ['nl nl', { send: 'x' }], [null, { send: 'x' }], ['nl', null], ['nl', 'x'], [undefined, undefined]])(
     'never throws and adds nothing for setStrings(%j, %j)',
     (lang, custom) => {
-      const before = Object.keys(LANGS).length;
       expect(() => setStrings(lang as string, custom as Partial<Strings>)).not.toThrow();
-      expect(Object.keys(LANGS).filter((k) => k != 'nl')).toHaveLength(before);
-      for (const s of Object.values(LANGS)) expect(s).toEqual(expect.objectContaining({ send: expect.any(String) }));
+      expect(Object.keys(CUSTOM).filter((k) => k != 'nl')).toEqual([]);
+      expect(strings('nl')).toEqual(BUILT_IN.en);
+      expect(strings('en')).toEqual(BUILT_IN.en);
     },
   );
+
+  it('the order of calls does not matter: a base language set later still reaches regional forms and new languages', () => {
+    mockFetch();
+    setStrings('pt-PT', { thumbs: 'Isto foi útil?' });
+    setStrings('pt', { send: 'Mandar' });
+    setStrings('nl', { thumbs: 'Was dit nuttig?' });
+    setStrings('en', { send: 'Submit', thumbs: 'Useful?' });
+    const pt = mount({ lang: 'pt-PT', comment: 'optional' });
+    expect(question(pt)).toBe('Isto foi útil?');
+    expect(pt.q('[part=send]').textContent).toBe('Mandar');
+    const nl = mount({ lang: 'nl', comment: 'optional' });
+    expect(question(nl)).toBe('Was dit nuttig?');
+    expect(nl.q('[part=send]').textContent).toBe('Submit');
+    // The site's English does not leak into other built-in languages.
+    expect(mount({ lang: 'fi', comment: 'optional' }).q('[part=send]').textContent).toBe('Lähetä');
+  });
+
+  it('every "_" in a tag counts as "-"', () => {
+    mockFetch();
+    setStrings('zh_Hant_TW', { thumbs: '這有幫助嗎？' });
+    expect(question(mount({ lang: 'zh-Hant-TW' }))).toBe('這有幫助嗎？');
+    expect(question(mount({ lang: 'ZH_hant_tw' }))).toBe('這有幫助嗎？');
+    expect(question(mount({ lang: 'zh' }))).toBe('Was this helpful?');
+  });
+
+  it('copies point lists, so a later change to the site\'s array has no effect', () => {
+    mockFetch();
+    const pts = ['awful', 'bad', 'ok', 'good', 'great'];
+    setStrings('en', { csatPoints: pts });
+    pts.length = 2;
+    pts[0] = 5 as unknown as string;
+    const m = mount({ type: 'csat' });
+    expect(m.btn(1).title).toBe('1 of 5 – awful');
+    expect(m.btn(5).title).toBe('5 of 5 – great');
+    expect(m.events.filter((e) => e.type == 'error')).toEqual([]);
+  });
+
+  it('re-renders only elements whose strings changed', () => {
+    mockFetch();
+    const en = mount();
+    const de = mount({ lang: 'de' });
+    const fi = mount({ lang: 'fi-FI' });
+    const nodes = [en, de, fi].map((m) => m.q('[part=question]'));
+    setStrings('nl', { thumbs: 'Was dit nuttig?' });
+    setStrings('fi', { extra: 'ignored' } as unknown as Partial<Strings>);
+    expect([en, de, fi].map((m) => m.q('[part=question]'))).toEqual(nodes);
+    expect(nodes.every((n) => n.isConnected)).toBe(true);
+    setStrings('de', { thumbs: 'Hat das geholfen?' });
+    expect(en.q('[part=question]')).toBe(nodes[0]);
+    expect(fi.q('[part=question]')).toBe(nodes[2]);
+    expect(nodes[1].isConnected).toBe(false);
+    expect(question(de)).toBe('Hat das geholfen?');
+  });
+
+  it('leaves a focused element and an open text box alone, also when their strings change', () => {
+    mockFetch();
+    const box = mount({ type: 'open' });
+    box.q<HTMLButtonElement>('[part=toggle]').click();
+    const focused = mount();
+    focused.btn(1).focus(); // takes focus from the open box, which stays open
+    setStrings('en', { thumbs: 'Useful?', open: 'Tell us', up: 'Yes' });
+    expect(focused.sr.activeElement).toBe(focused.btn(1));
+    expect(focused.btn(1).title).toBe('Helpful');
+    expect(box.form().hidden).toBe(false);
+    expect(box.q('[part=toggle]').textContent).toBe('Give feedback');
+    // The next reset (behaviour 8) shows the new strings.
+    focused.el.setAttribute('subject', 'msg_2');
+    expect(question(focused)).toBe('Useful?');
+  });
+
+  it('an element detached during the call shows the new strings when it is attached again, without a second impression', async () => {
+    const net = mockFetch();
+    const m = mount();
+    FakeIO.show(m.el);
+    await flush();
+    m.el.remove();
+    setStrings('en', { thumbs: 'Useful?' });
+    document.body.append(m.el);
+    expect(question(m)).toBe('Useful?');
+    FakeIO.show(m.el);
+    await flush();
+    expect(net.impressions()).toHaveLength(1);
+  });
+
+  it('one element failing to re-render does not stop the others', async () => {
+    mockFetch();
+    const bad = mount();
+    const good = mount();
+    (bad.el as unknown as { init: () => void }).init = () => {
+      throw new Error('boom');
+    };
+    setStrings('en', { thumbs: 'Useful?' });
+    expect(question(good)).toBe('Useful?');
+    await flush();
+    expect(bad.events).toEqual([{ type: 'error', detail: { code: 'internal', message: 'boom' } }]);
+  });
 
   it('does not change the locale sent with feedback', async () => {
     const net = mockFetch();

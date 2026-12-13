@@ -148,32 +148,45 @@ const pt: Strings = {
 // No prototype, so a lang such as "constructor" finds nothing.
 export const LANGS = { __proto__: null, en, fi, sv, de, es, fr, pt } as unknown as Record<string, Strings>;
 
-const tag = (lang?: string) => (lang || '').trim().toLowerCase().replace('_', '-');
+/** Strings a site set with setStrings(), by language tag. Only what the site gave: the rest is resolved at lookup time. */
+export const CUSTOM = { __proto__: null } as unknown as Record<string, Partial<Strings>>;
 
-/** Key in LANGS for a `lang` value: the full tag when a site registered it (pt-PT), else its primary subtag (fi-FI → fi, pt-BR → pt); unknown languages fall back to English. */
+const tag = (lang?: string) => (lang || '').trim().toLowerCase().replace(/_/g, '-');
+
+/**
+ * The language a `lang` value shows: the full tag when a site registered it (pt-PT), else its primary subtag when
+ * built in or registered (fi-FI → fi, pt-BR → pt, nl-BE → nl); unknown languages fall back to English.
+ */
 export const language = (lang?: string): string => {
   const t = tag(lang);
   const p = t.split('-')[0];
-  return LANGS[t] ? t : LANGS[p] ? p : 'en';
+  return CUSTOM[t] ? t : LANGS[p] || CUSTOM[p] ? p : 'en';
 };
 
-/** Strings for a `lang` value; unknown languages fall back to English. */
-export const strings = (lang?: string): Strings => LANGS[language(lang)];
+/**
+ * Strings for a `lang` value, resolved now, so the order of setStrings() calls does not matter: the built-in
+ * language (for a language that is not built in: English with the site's English strings), then the site's strings
+ * for the primary subtag, then for the full tag. Unknown languages fall back to English.
+ */
+export const strings = (lang?: string): Strings => {
+  const t = tag(lang);
+  const p = language(t.split('-')[0]);
+  return { ...LANGS.en, ...(LANGS[p] || CUSTOM.en), ...CUSTOM[p], ...CUSTOM[t] };
+};
 
 /**
- * Merges a site's strings for `lang` over what that language shows now (a new language starts from English,
- * a regional tag such as pt-PT from its base language). Entries that are not a non-empty string, or not a
+ * Adds a site's strings for `lang` to the ones it gave before. Entries that are not a non-empty string, or not a
  * list of the built-in length for the point labels, are ignored. Returns false when `lang` is not a language tag.
  */
 export const merge = (lang: string, custom: Partial<Strings>): boolean => {
   const t = tag(lang);
   if (!/^[a-z\d-]+$/.test(t)) return false;
-  const next: Record<string, string | string[]> = { ...strings(t) };
-  for (const k in next) {
-    const b = next[k];
+  const next: Record<string, string | string[]> = { ...CUSTOM[t] };
+  for (const [k, b] of Object.entries(LANGS.en)) {
     const v = (custom as Record<string, unknown>)[k];
-    if (typeof b == 'string' ? v && typeof v == 'string' : Array.isArray(v) && v.length == b.length && v.every((x) => x && typeof x == 'string')) next[k] = v as string;
+    // Lists are copied, so a later change to the site's own array cannot reach the element.
+    if (typeof b == 'string' ? v && typeof v == 'string' : Array.isArray(v) && v.length == b.length && v.every((x) => x && typeof x == 'string')) next[k] = typeof b == 'string' ? (v as string) : [...(v as string[])];
   }
-  LANGS[t] = next as unknown as Strings;
+  CUSTOM[t] = next as Partial<Strings>;
   return true;
 };

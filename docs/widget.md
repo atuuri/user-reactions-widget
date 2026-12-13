@@ -187,12 +187,14 @@ With npm: `import { setStrings } from "@user-reactions/widget"`; the `Strings` t
 | `thanks` | Thanks text | "Thanks for your feedback" |
 | `close` | Close button of the floating card | "Close" |
 
-- `setStrings(lang, strings)` merges over what that language shows now, so later calls add to earlier ones. A new language starts from English; a regional tag (`pt-PT`) starts from its base language (`pt`) and then applies only to that exact tag, while `pt-BR` keeps using `pt`.
-- `lang` is matched without regard to case, and `_` counts as `-`. It must be made of letters, digits and hyphens, or the call does nothing.
+- `setStrings(lang, strings)` adds to what the site gave for that tag before, so later calls add to earlier ones. Only the site's own strings are kept per tag; what an element shows is worked out when it renders: the built-in language, then the site's strings for the primary subtag (`pt`), then for the full tag (`pt-PT`). A regional tag applies only to that exact tag, while `pt-BR` keeps using `pt`. A language that is not built in starts from English, including the site's own English strings.
+- So the order of calls does not matter: `setStrings("pt", …)` after `setStrings("pt-PT", …)` still reaches `pt-PT` for the strings `pt-PT` did not set, and a later `setStrings("en", …)` still reaches the untranslated strings of an added language. The site's English strings never replace a built-in language's strings.
+- Point lists are copied when set; changing the array afterwards has no effect.
+- `lang` is matched without regard to case, and every `_` counts as `-` (`zh_Hant_TW` is `zh-Hant-TW`). It must be made of letters, digits and hyphens, or the call does nothing.
 - Entries that are not a non-empty string (or, for the two point lists, a list of exactly 5 or 7 non-empty strings) and unknown keys are ignored. The function never throws.
 - Strings are shown as text, never as HTML.
 - The `question` and `thanks` attributes still win for their element.
-- Order does not matter: elements already on the page are rendered again with the new strings, unless they have been rated, typed into, replaced by thanks or dismissed. That is not a reset: no second impression is sent. Elements left alone pick the strings up at their next reset (behaviour 8).
+- It can be called before or after elements render. An element already on the page is rendered again only if its own strings changed (a call for `nl` does not touch a `de` element) and it is not in use: not rated, typed into, replaced by thanks or dismissed, not holding keyboard focus, and its open feedback box not open. So focus and typed text are never lost. That is not a reset: no second impression is sent. Elements left alone pick the strings up at their next reset (behaviour 8); an element that was detached during the call picks them up when it is attached again. If one element fails to render again, it fires `error` and the others are still updated.
 - Nothing is stored or sent: the strings live in the page, and `locale` is still the `lang` attribute as given. No API change.
 
 ## Headless client
@@ -240,8 +242,8 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 6. **M6 Floating placement** – done (0.2.0; moved from 0.3.0): `placement="floating"` shows a card in the bottom-right corner; `inline` stays the default ([Floating placement](#floating-placement-placementfloating)). New `close` string in fi/sv for native review. Demo example and README note.
 7. **Rename `surface` to `feature`** – done (0.3.0): attribute, `sendFeedback` option, `rated` event detail and the request field (API contract 0.2.0); `surface` was a silent alias through 0.4.0 and is removed in 0.5.0. Needs the ingest server to accept `feature` before release.
 8. **Impressions opt-out** – done (0.4.0): `impressions="off"` ([below](#impressions-opt-out-impressionsoff)).
-10. **Custom strings**: `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
 9. **More languages** – done (0.4.0): German, Spanish, French and Brazilian Portuguese (`de`, `es`, `fr`, `pt`) for every built-in string, in the same bundle and within the 8 kB budget. Native-speaker review pending. Demo locale picker lists them.
+10. **Custom strings** – done (unreleased, after 0.5.0): `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
 
 ## Acceptance criteria (M6)
 
@@ -302,7 +304,9 @@ Left for later: a feedback flag such as `impressions: false` (an API contract ch
 - `setStrings("en", { send: "Submit" })` changes that string for every element without a `lang`; other strings and languages are unchanged.
 - `setStrings("nl", …)` makes `lang="nl"` and `lang="nl-BE"` use the given strings, with English for the ones left out.
 - `setStrings("pt-PT", …)` applies to `pt-PT` only, on top of `pt`.
-- Elements rendered before the call show the new strings, without a new impression; rated or typed-into elements are left alone.
+- Elements rendered before the call show the new strings, without a new impression. Elements whose strings did not change are not rendered again; rated, typed-into, focused and open elements are left alone.
+- The order of calls does not matter between a base language and its regional forms, or between English and an added language.
+- A point list changed by the site after the call does not affect the element.
 - Invalid languages and entries are ignored and nothing throws.
 - Covered by `test/strings.test.ts` and, for the built bundle, `test/embed.test.ts`.
 - IIFE bundle ≤ 8 kB min+gzip.
