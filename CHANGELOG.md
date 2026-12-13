@@ -4,6 +4,10 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 
 ## Unreleased
 
+### Added
+- `setStrings(lang, strings)` (`UserReactions.setStrings` with the script tag): a site can change any built-in string, add a language the element does not ship (strings left out stay English), or adjust a regional form such as `pt-PT`. Calls can come in any order, before or after elements render: elements already on the page pick the change up unless they are in use (rated, typed into, focused or open). The `question` and `thanks` attributes still win for their element. No API change. See [Custom strings](docs/widget.md#custom-strings-setstrings).
+- The `Strings` type is exported.
+
 ## 0.5.0
 
 **Breaking:** the `surface` alias, deprecated since 0.3.0, is removed. Rename any `surface="…"` attribute or `sendFeedback({ surface })` option to `feature` before you upgrade, or the element fires `invalid-attribute` and sends nothing. Listeners on `rated` must read `detail.feature`. An ingest server that follows the contract no longer has to accept `surface`, so pages still on widget 0.2.x or older should move to 0.3.0 or later.

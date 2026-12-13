@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Built-in strings for every visible text and label. Every language but en awaits native-speaker review.
+// Built-in strings for every visible text and label, and the strings a site adds with setStrings().
+// Every built-in language but en awaits native-speaker review.
 // de and fr use the formal address (Sie, vous), es uses tú; pt is Brazilian Portuguese and also serves pt-PT.
 
 export interface Strings {
@@ -144,13 +145,48 @@ const pt: Strings = {
   close: 'Fechar',
 };
 
-export const LANGS: Record<string, Strings> = { en, fi, sv, de, es, fr, pt };
+// No prototype, so a lang such as "constructor" finds nothing.
+export const LANGS = { __proto__: null, en, fi, sv, de, es, fr, pt } as unknown as Record<string, Strings>;
 
-/** Built-in language for a `lang` value by its primary subtag (fi-FI → fi, pt-BR → pt); unknown languages fall back to English. */
+/** Strings a site set with setStrings(), by language tag. Only what the site gave: the rest is resolved at lookup time. */
+export const CUSTOM = { __proto__: null } as unknown as Record<string, Partial<Strings>>;
+
+const tag = (lang?: string) => (lang || '').trim().toLowerCase().replace(/_/g, '-');
+
+/**
+ * The language a `lang` value shows: the full tag when a site registered it (pt-PT), else its primary subtag when
+ * built in or registered (fi-FI → fi, pt-BR → pt, nl-BE → nl); unknown languages fall back to English.
+ */
 export const language = (lang?: string): string => {
-  const p = (lang || '').trim().toLowerCase().split(/[-_]/)[0];
-  return Object.hasOwn(LANGS, p) ? p : 'en';
+  const t = tag(lang);
+  const p = t.split('-')[0];
+  return CUSTOM[t] ? t : LANGS[p] || CUSTOM[p] ? p : 'en';
 };
 
-/** Strings for a `lang` value; unknown languages fall back to English. */
-export const strings = (lang?: string): Strings => LANGS[language(lang)];
+/**
+ * Strings for a `lang` value, resolved now, so the order of setStrings() calls does not matter: the built-in
+ * language (for a language that is not built in: English with the site's English strings), then the site's strings
+ * for the primary subtag, then for the full tag. Unknown languages fall back to English.
+ */
+export const strings = (lang?: string): Strings => {
+  const t = tag(lang);
+  const p = language(t.split('-')[0]);
+  return { ...LANGS.en, ...(LANGS[p] || CUSTOM.en), ...CUSTOM[p], ...CUSTOM[t] };
+};
+
+/**
+ * Adds a site's strings for `lang` to the ones it gave before. Entries that are not a non-empty string, or not a
+ * list of the built-in length for the point labels, are ignored. Returns false when `lang` is not a language tag.
+ */
+export const merge = (lang: string, custom: Partial<Strings>): boolean => {
+  const t = tag(lang);
+  if (!/^[a-z\d-]+$/.test(t)) return false;
+  const next: Record<string, string | string[]> = { ...CUSTOM[t] };
+  for (const [k, b] of Object.entries(LANGS.en)) {
+    const v = (custom as Record<string, unknown>)[k];
+    // Lists are copied, so a later change to the site's own array cannot reach the element.
+    if (typeof b == 'string' ? v && typeof v == 'string' : Array.isArray(v) && v.length == b.length && v.every((x) => x && typeof x == 'string')) next[k] = typeof b == 'string' ? (v as string) : [...(v as string[])];
+  }
+  CUSTOM[t] = next as Partial<Strings>;
+  return true;
+};

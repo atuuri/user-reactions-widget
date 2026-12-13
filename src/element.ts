@@ -5,7 +5,7 @@
 // element reads on light and dark pages without configuration.
 
 import { type ErrorCode, type FeedbackPayload, type FeedbackType, type Meta, type RatingType, MAX_COMMENT, VERSION, clean, post, uuid } from './client.js';
-import { type Strings, language, strings } from './strings.js';
+import { type Strings, language, merge, strings } from './strings.js';
 
 export const TAG = 'user-reactions';
 
@@ -99,6 +99,23 @@ const CSS =
   `@media (prefers-reduced-motion:no-preference){button{transition:border-color .15s,box-shadow .15s,color .15s}.d{animation:f .25s}${F}{animation:u .25s}` +
   `@keyframes f{from{opacity:0}}@keyframes u{from{opacity:0;transform:translateY(1em)}}}`;
 
+/** Connected elements, re-rendered when a site changes strings with setStrings(). */
+const live = new Set<UserReactionsElement>();
+
+/**
+ * Site-supplied strings: overrides any built-in string of a language, or adds a language the element does not ship.
+ * `setStrings('en', { send: 'Submit' })`, `setStrings('nl', { thumbs: 'Was dit nuttig?', … })`. Strings left out keep
+ * the built-in text (English for a new language). Elements already on the page whose strings changed pick the change
+ * up unless they are in use (rated, typed into, focused or open). Invalid input is ignored; this never throws.
+ */
+export function setStrings(lang: string, custom: Partial<Strings>) {
+  try {
+    if (merge(lang, custom)) for (const e of live) e.refresh();
+  } catch {
+    /* never break the host page */
+  }
+}
+
 // Lets `import "user-reactions"` succeed outside a browser (Node, SSR) for the headless client.
 const Base = (typeof HTMLElement == 'undefined' ? class {} : HTMLElement) as typeof HTMLElement;
 
@@ -127,6 +144,7 @@ export class UserReactionsElement extends Base {
 
   connectedCallback() {
     this.guard(() => {
+      live.add(this);
       if (!this.sr) {
         const sr = (this.sr = this.attachShadow({ mode: 'open' }));
         // Floating card: Escape closes it (Escape in an open feedback box closes the box first);
@@ -148,6 +166,7 @@ export class UserReactionsElement extends Base {
         on('focusout', () => setTimeout(() => this.guard(() => this.arm())));
         this.init();
       } else if (this.gone) this.init(); // re-added after a dismissal: a new instance
+      else this.refresh(); // strings may have changed while it was detached
       this.arm();
       this.watch();
     });
@@ -167,8 +186,26 @@ export class UserReactionsElement extends Base {
 
   disconnectedCallback() {
     this.guard(() => {
+      live.delete(this);
       this.unwatch();
       clearTimeout(this.timer);
+    });
+  }
+
+  /**
+   * @internal setStrings() was called: render again if this element's strings changed and it is not in use
+   * (rated, typed into, focused, or its text box open), so focus and typed text are never lost. The impression is not sent twice.
+   */
+  refresh() {
+    this.guard(() => {
+      const c = this.c;
+      const f = this.$<HTMLFormElement>('form');
+      if (!c || this.score != null || this.done || this.gone || this.sr!.activeElement || (c.type == 'open' && !f.hidden) || this.$<HTMLTextAreaElement>('textarea').value) return;
+      if (JSON.stringify(strings(this.attr('lang'))) == JSON.stringify(c.s)) return;
+      const seen = this.seen;
+      this.init();
+      this.seen = seen;
+      if (this.isConnected) this.watch();
     });
   }
 

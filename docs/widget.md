@@ -45,12 +45,12 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 | `subject` | no | string ≤ 200 | Which item was rated, e.g. message id, order step; one kind of item per feature. |
 | `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment, or where the element sits when one feature has several ([Several elements on one feature](#several-elements-on-one-feature)). Invalid → ignored, `invalid-meta` fired. |
 | `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3. Ignored for `open`, which always has a text box. |
-| `question` | no | string | Overrides the question. `question=""` hides it; the default text still labels the button group for screen readers. For `open` it relabels the toggle, and an empty value keeps the default. |
+| `question` | no | string | Overrides the question for this element (for every element, see [Custom strings](#custom-strings-setstrings)). `question=""` hides it; the default text still labels the button group for screen readers. For `open` it relabels the toggle, and an empty value keeps the default. |
 | `maxlength` | no | whole number, default `500` | Longest comment or open feedback, in characters. Capped at the API limit of 2000 (`MAX_COMMENT`); invalid values act as `500`. Changing it applies at once and does not reset. |
 | `after-send` | no | `replace` (default), `keep` | After the final send, `replace` leaves only the thanks text; `keep` keeps the question and buttons (0.1 behaviour). Unknown values act as `replace`. Read when feedback becomes final; changing it does not reset. |
 | `thanks` | no | string | Overrides the thanks text in both modes, shown as given and not translated. An empty value keeps the default. Changing it does not reset. |
 | `placement` | no | `inline` (default), `floating` | `floating` shows the element as a card fixed to the bottom-right corner ([Floating placement](#floating-placement-placementfloating)). Unknown values act as `inline`. Changing it does not reset. |
-| `lang` | no | `en` (default), `fi`, `sv`, `de`, `es`, `fr`, `pt` | Built-in strings, matched by primary subtag (`fi-FI` → `fi`, `pt-BR` → `pt`); other languages show English. Sent as `locale` as given. |
+| `lang` | no | `en` (default), `fi`, `sv`, `de`, `es`, `fr`, `pt`, or a language added with `setStrings` | Built-in strings, matched by primary subtag (`fi-FI` → `fi`, `pt-BR` → `pt`); a tag registered with [`setStrings`](#custom-strings-setstrings) matches in full first (`pt-PT`). Other languages show English. Sent as `locale` as given. |
 | `impressions` | no | `on` (default), `off` | `off` sends no `POST /v1/impressions`; feedback is sent as usual ([Impressions opt-out](#impressions-opt-out-impressionsoff)). Case and surrounding spaces are ignored; other values act as `on`. Changing it does not reset. |
 | `endpoint` | yes, until the hosted API launches | URL | API base URL; the element appends `/v1/impressions` and `/v1/feedback`. Without it the element renders, but each request it would send fires `invalid-attribute` instead. |
 
@@ -75,7 +75,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
 
 ### Default strings
 
-`src/strings.ts` is the source for every built-in string in en, fi, sv, de, es, fr and pt: questions, "Helpful" / "Not helpful", scale labels, end captions, placeholder, Send and thanks, and for `open` the toggle label ("Give feedback") and its placeholder ("What would you like to tell us?"). `open` uses the same Send and thanks strings as ratings. A custom `question` or `thanks` is shown as given and is not translated. German and French use the formal address (Sie, vous) and Spanish the informal tú; `pt` is written in Brazilian Portuguese and also serves `pt-PT`; Spanish is kept neutral between Spain and Latin America where possible. All languages ship in the one bundle.
+`src/strings.ts` is the source for every built-in string in en, fi, sv, de, es, fr and pt: questions, "Helpful" / "Not helpful", scale labels, end captions, placeholder, Send and thanks, and for `open` the toggle label ("Give feedback") and its placeholder ("What would you like to tell us?"). `open` uses the same Send and thanks strings as ratings. A custom `question` or `thanks` is shown as given and is not translated. German and French use the formal address (Sie, vous) and Spanish the informal tú; `pt` is written in Brazilian Portuguese and also serves `pt-PT`; Spanish is kept neutral between Spain and Latin America where possible. All languages ship in the one bundle. A site changes any of these strings, or adds a language, with [`setStrings`](#custom-strings-setstrings).
 
 ## Behaviour
 
@@ -151,6 +151,52 @@ Requests are JSON `POST`s with an `X-Project-Key` header, so browsers send a COR
 
 Configuration errors are dispatched in a microtask, so listeners added right after insertion still receive them. Hosts use events to react, e.g. offer "regenerate" after a thumbs-down.
 
+## Custom strings (`setStrings`)
+
+A site can change any built-in string and add a language the element does not ship. It is a function, not an attribute: strings are set once for the page, not repeated on every element.
+
+```html
+<script src="…/user-reactions.js"></script>
+<script>
+  // Change strings of a built-in language (English is used when an element has no lang).
+  UserReactions.setStrings("en", { thumbs: "Did this answer your question?", send: "Submit" });
+  // Add a language. Strings left out stay English.
+  UserReactions.setStrings("nl", {
+    thumbs: "Was dit nuttig?", up: "Nuttig", down: "Niet nuttig",
+    placeholder: "Vertel ons meer (optioneel)", send: "Verzenden", thanks: "Bedankt voor uw feedback",
+  });
+  // A regional form starts from its base language: only the differences are needed.
+  UserReactions.setStrings("pt-PT", { thumbs: "Isto foi útil?" });
+</script>
+<user-reactions lang="nl" …></user-reactions>
+```
+
+With npm: `import { setStrings } from "@user-reactions/widget"`; the `Strings` type lists the keys.
+
+| Key | Used for | English |
+|---|---|---|
+| `thumbs`, `csat`, `ces` | Question of each type | "Was this helpful?", "How satisfied are you?", "How easy was this?" |
+| `open` | Toggle of `type="open"` | "Give feedback" |
+| `up`, `down` | Thumbs button labels | "Helpful", "Not helpful" |
+| `of` | Scale button labels, "1 of 5 – …" | "of" |
+| `csatPoints` | List of 5 labels, lowest score first; the first and last are also the end captions | "very dissatisfied" … "very satisfied" |
+| `cesPoints` | List of 7 labels, lowest score first | "very difficult" … "very easy" |
+| `placeholder` | Comment box placeholder and label | "Tell us more (optional)" |
+| `openPlaceholder` | Text box placeholder and label for `type="open"` | "What would you like to tell us?" |
+| `send` | Send button | "Send" |
+| `thanks` | Thanks text | "Thanks for your feedback" |
+| `close` | Close button of the floating card | "Close" |
+
+- `setStrings(lang, strings)` adds to what the site gave for that tag before, so later calls add to earlier ones. Only the site's own strings are kept per tag; what an element shows is worked out when it renders: the built-in language, then the site's strings for the primary subtag (`pt`), then for the full tag (`pt-PT`). A regional tag applies only to that exact tag, while `pt-BR` keeps using `pt`. A language that is not built in starts from English, including the site's own English strings.
+- So the order of calls does not matter: `setStrings("pt", …)` after `setStrings("pt-PT", …)` still reaches `pt-PT` for the strings `pt-PT` did not set, and a later `setStrings("en", …)` still reaches the untranslated strings of an added language. The site's English strings never replace a built-in language's strings.
+- Point lists are copied when set; changing the array afterwards has no effect.
+- `lang` is matched without regard to case, and every `_` counts as `-` (`zh_Hant_TW` is `zh-Hant-TW`). It must be made of letters, digits and hyphens, or the call does nothing.
+- Entries that are not a non-empty string (or, for the two point lists, a list of exactly 5 or 7 non-empty strings) and unknown keys are ignored. The function never throws.
+- Strings are shown as text, never as HTML.
+- The `question` and `thanks` attributes still win for their element.
+- It can be called before or after elements render. An element already on the page is rendered again only if its own strings changed (a call for `nl` does not touch a `de` element) and it is not in use: not rated, typed into, replaced by thanks or dismissed, not holding keyboard focus, and its open feedback box not open. So focus and typed text are never lost. That is not a reset: no second impression is sent. Elements left alone pick the strings up at their next reset (behaviour 8); an element that was detached during the call picks them up when it is attached again. If one element fails to render again, it fires `error` and the others are still updated.
+- Nothing is stored or sent: the strings live in the page, and `locale` is still the `lang` attribute as given. No API change.
+
 ## Headless client
 
 For surfaces that cannot render the element (native apps, servers, MCP Apps / chat hosts):
@@ -197,6 +243,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 7. **Rename `surface` to `feature`** – done (0.3.0): attribute, `sendFeedback` option, `rated` event detail and the request field (API contract 0.2.0); `surface` was a silent alias through 0.4.0 and is removed in 0.5.0. Needs the ingest server to accept `feature` before release.
 8. **Impressions opt-out** – done (0.4.0): `impressions="off"` ([below](#impressions-opt-out-impressionsoff)).
 9. **More languages** – done (0.4.0): German, Spanish, French and Brazilian Portuguese (`de`, `es`, `fr`, `pt`) for every built-in string, in the same bundle and within the 8 kB budget. Native-speaker review pending. Demo locale picker lists them.
+10. **Custom strings** – done (unreleased, after 0.5.0): `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
 
 ## Acceptance criteria (M6)
 
@@ -250,6 +297,18 @@ Left for later: a feedback flag such as `impressions: false` (an API contract ch
 - `impressions="off"` (any case, surrounding spaces ignored) sends no impression, also after a reset to a new instance; feedback is still sent.
 - Other values and no attribute send impressions as before.
 - Changing `impressions` does not reset (same `id`); turning it on before the impression was sent sends it once, when visible.
+- IIFE bundle ≤ 8 kB min+gzip.
+
+## Acceptance criteria (custom strings)
+
+- `setStrings("en", { send: "Submit" })` changes that string for every element without a `lang`; other strings and languages are unchanged.
+- `setStrings("nl", …)` makes `lang="nl"` and `lang="nl-BE"` use the given strings, with English for the ones left out.
+- `setStrings("pt-PT", …)` applies to `pt-PT` only, on top of `pt`.
+- Elements rendered before the call show the new strings, without a new impression. Elements whose strings did not change are not rendered again; rated, typed-into, focused and open elements are left alone.
+- The order of calls does not matter between a base language and its regional forms, or between English and an added language.
+- A point list changed by the site after the call does not affect the element.
+- Invalid languages and entries are ignored and nothing throws.
+- Covered by `test/strings.test.ts` and, for the built bundle, `test/embed.test.ts`.
 - IIFE bundle ≤ 8 kB min+gzip.
 
 ## Out of scope

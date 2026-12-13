@@ -70,7 +70,7 @@ describe('translated strings', () => {
     [undefined, 'en'],
   ])('lang %s uses %s', (lang, expected) => {
     expect(language(lang)).toBe(expected);
-    expect(strings(lang)).toBe(LANGS[expected]);
+    expect(strings(lang)).toEqual(LANGS[expected]);
   });
 
   describe.each(['fi', 'fi-FI', 'sv', 'sv-SE', 'de', 'es', 'fr', 'pt-BR'])('lang="%s"', (lang) => {

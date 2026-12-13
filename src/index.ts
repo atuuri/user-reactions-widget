@@ -6,7 +6,8 @@ import { define } from './element.js';
 
 export { sendFeedback, ReactionsError, MAX_COMMENT, VERSION } from './client.js';
 export type { ErrorCode, FeedbackPayload, FeedbackType, ImpressionPayload, Meta, SendFeedbackOptions } from './client.js';
-export { UserReactionsElement, TAG } from './element.js';
+export { UserReactionsElement, TAG, setStrings } from './element.js';
+export type { Strings } from './strings.js';
 export type { RatedDetail, CommentedDetail, DismissedDetail, ErrorDetail } from './element.js';
 
 define();
