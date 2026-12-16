@@ -244,8 +244,8 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 7. **Rename `surface` to `feature`** – done (0.3.0): attribute, `sendFeedback` option, `rated` event detail and the request field (API contract 0.2.0); `surface` was a silent alias through 0.4.0 and is removed in 0.5.0. Needs the ingest server to accept `feature` before release.
 8. **Impressions opt-out** – done (0.4.0): `impressions="off"` ([below](#impressions-opt-out-impressionsoff)).
 9. **More languages** – done (0.4.0): German, Spanish, French and Brazilian Portuguese (`de`, `es`, `fr`, `pt`) for every built-in string, in the same bundle and within the 8 kB budget. Native-speaker review pending. Demo locale picker lists them.
-10. **Custom strings** – done (unreleased, after 0.5.0): `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
-11. **Strict CSP** – done (unreleased, after 0.5.0): styles from a constructed stylesheet instead of a `<style>` element ([Styling](#styling)).
+10. **Custom strings** – done (0.6.0): `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
+11. **Strict CSP** – done (0.6.0): styles from a constructed stylesheet instead of a `<style>` element ([Styling](#styling)).
 
 ## Acceptance criteria (strict CSP)
 
