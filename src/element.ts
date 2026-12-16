@@ -74,7 +74,8 @@ const F = ':host([placement=floating])';
 const OFF = 'var(--ur-offset,16px)';
 const SAFE = `calc(${OFF} + max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)))`;
 
-const CSS =
+/** The element's styles; exported for tests only (not from the package entry). */
+export const CSS =
   `:host{display:block;font-family:var(--ur-font,inherit);color:var(--ur-text,inherit)}:host([hidden]){display:none}` +
   `${F}{position:fixed;z-index:var(--ur-z,2147483000);inset-block-end:calc(${OFF} + env(safe-area-inset-bottom,0px));inset-inline-end:${SAFE};` +
   `box-sizing:border-box;max-width:min(30em,calc(100vw - 2*${OFF}));max-height:calc(100vh - 2*${OFF});overflow:auto;padding:1em 2.6em 1em 1em;` +
@@ -98,6 +99,32 @@ const CSS =
   `[part=thanks]:focus{outline:none}` +
   `@media (prefers-reduced-motion:no-preference){button{transition:border-color .15s,box-shadow .15s,color .15s}.d{animation:f .25s}${F}{animation:u .25s}` +
   `@keyframes f{from{opacity:0}}@keyframes u{from{opacity:0;transform:translateY(1em)}}}`;
+
+/**
+ * One constructed stylesheet shared by every element, adopted into each shadow root, so the element works under a strict
+ * CSP (`style-src 'self'`, no 'unsafe-inline'). Browsers without constructed stylesheets get a <style> element instead,
+ * which a strict CSP blocks. `null` once creating the sheet failed.
+ */
+let sheet: CSSStyleSheet | null | undefined;
+
+/** Adopts the shared sheet into `sr`; returns the <style> markup to render where that is not supported, else ''. */
+function adopt(sr: ShadowRoot): string {
+  try {
+    if (sheet === undefined) {
+      sheet = null;
+      const s = new CSSStyleSheet();
+      s.replaceSync(CSS);
+      sheet = s;
+    }
+    if (sheet && 'adoptedStyleSheets' in sr) {
+      sr.adoptedStyleSheets = [sheet];
+      return '';
+    }
+  } catch {
+    /* fall back to <style> */
+  }
+  return `<style>${CSS}</style>`;
+}
 
 /** Connected elements, re-rendered when a site changes strings with setStrings(). */
 const live = new Set<UserReactionsElement>();
@@ -132,6 +159,8 @@ export class UserReactionsElement extends Base {
   private io?: IntersectionObserver;
   private q: Promise<unknown> = Promise.resolve();
   private sr?: ShadowRoot;
+  /** '' when the shared sheet is adopted, else the <style> fallback rendered with each instance. */
+  private st = '';
   /** Instance generation; responses for an earlier generation no longer touch the UI. */
   private gen = 0;
   /** Floating: the thanks replaced the element (auto-hide applies), the pointer is over the card, the card was dismissed. */
@@ -147,6 +176,7 @@ export class UserReactionsElement extends Base {
       live.add(this);
       if (!this.sr) {
         const sr = (this.sr = this.attachShadow({ mode: 'open' }));
+        this.st = adopt(sr);
         // Floating card: Escape closes it (Escape in an open feedback box closes the box first);
         // hover and focus hold off the auto-hide after thanks.
         sr.addEventListener('keydown', (e) =>
@@ -357,7 +387,7 @@ export class UserReactionsElement extends Base {
     // Open feedback: a toggle that shows the text box; no rating. The question attribute relabels the toggle.
     if (type == 'open') {
       sr.innerHTML =
-        `<style>${CSS}</style><div ${ln} class="r"><button part="toggle" aria-expanded="false" aria-controls="t"></button>` +
+        `${this.st}<div ${ln} class="r"><button part="toggle" aria-expanded="false" aria-controls="t"></button>` +
         `<span part="thanks" role="status"></span></div>${form}`;
       this.$('[part=toggle]').textContent = this.attr('question') || s.open;
       this.$('[part=toggle]').addEventListener('click', () => this.guard(() => this.expand(!!this.$('form').hidden)));
@@ -375,7 +405,7 @@ export class UserReactionsElement extends Base {
       .map((v) => `<button part="button" data-s="${v}" aria-pressed="false"${scale ? ` class="n" tabindex="${v == 1 ? 0 : -1}">${v}` : `>${ICON}`}</button>`)
       .join('');
     sr.innerHTML =
-      `<style>${CSS}</style><div ${ln} class="r${scale ? ' s' : ''}"><span part="question" id="q"></span>` +
+      `${this.st}<div ${ln} class="r${scale ? ' s' : ''}"><span part="question" id="q"></span>` +
       `<span class="g" role="group" aria-labelledby="q"><span class="r">${buttons}</span>` +
       (scale ? `<span part="scale-label" aria-hidden="true"><span></span><span></span></span>` : '') +
       `</span><span part="thanks" role="status"></span></div>${form}`;

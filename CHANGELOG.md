@@ -4,6 +4,9 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 
 ## Unreleased
 
+### Fixed
+- Pages with a strict Content Security Policy (`style-src` without `'unsafe-inline'`) showed the element unstyled, because its CSS was a `<style>` element in the shadow root. The element now uses one constructed stylesheet (`adoptedStyleSheets`) shared by every element on the page, which `style-src` does not restrict, so no CSP change, hash or nonce is needed. Browsers without constructed stylesheets (Safari before 16.4, Firefox before 101) still get a `<style>` element, which a strict CSP blocks there as before. No API change; the look is the same.
+
 ### Added
 - `setStrings(lang, strings)` (`UserReactions.setStrings` with the script tag): a site can change any built-in string, add a language the element does not ship (strings left out stay English), or adjust a regional form such as `pt-PT`. Calls can come in any order, before or after elements render: elements already on the page pick the change up unless they are in use (rated, typed into, focused or open). The `question` and `thanks` attributes still win for their element. No API change. See [Custom strings](docs/widget.md#custom-strings-setstrings).
 - The `Strings` type is exported.

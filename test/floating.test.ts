@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/index';
 import { FakeIO, mount, mockFetch, type Mounted } from './helpers';
+import { CSS } from '../src/element';
 
 /** Stubs matchMedia so prefers-reduced-motion matches `reduce` unless `motion` is true. */
 const motion = (on: boolean) => vi.stubGlobal('matchMedia', (q: string) => ({ matches: on && q.includes('no-preference'), media: q }));
@@ -29,7 +30,7 @@ function float(attrs: Record<string, string | null> = {}) {
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
 const esc = (target: Element) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
-const css = (m: Mounted) => m.sr.querySelector('style')!.textContent!;
+const css = (_m: Mounted) => CSS;
 
 describe('placement', () => {
   it.each([null, 'inline', 'bogus', ''])('placement=%s renders inline, with no close button', (p) => {

@@ -217,6 +217,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 - Inherits font; looks native on light and dark pages. Colours derive from the text colour (borders at 50%, focus ring and selected state at full strength) unless `--ur-*` is set, with system colours (`GrayText`) as fallbacks. Compact: one line for thumbs, scales add a caption line.
 - The comment box radius is capped at 12 px, so a pill `--ur-radius` only rounds the buttons.
 - Transitions, the fade after `replace` and the floating card's slide-in and fade-out run only under `prefers-reduced-motion: no-preference`.
+- **Strict CSP**: the styles are one constructed stylesheet, created once and adopted into every element's shadow root (`adoptedStyleSheets`). The element sets no `style` attribute and renders no `<style>` element, so it is fully styled under `style-src 'self'` without `'unsafe-inline'`, a hash or a nonce. Where constructed stylesheets are missing (Safari before 16.4, Firefox before 101) it falls back to a `<style>` element in the shadow root, which a strict `style-src` blocks.
 
 ## Accessibility
 
@@ -244,6 +245,15 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 8. **Impressions opt-out** – done (0.4.0): `impressions="off"` ([below](#impressions-opt-out-impressionsoff)).
 9. **More languages** – done (0.4.0): German, Spanish, French and Brazilian Portuguese (`de`, `es`, `fr`, `pt`) for every built-in string, in the same bundle and within the 8 kB budget. Native-speaker review pending. Demo locale picker lists them.
 10. **Custom strings** – done (unreleased, after 0.5.0): `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
+11. **Strict CSP** – done (unreleased, after 0.5.0): styles from a constructed stylesheet instead of a `<style>` element ([Styling](#styling)).
+
+## Acceptance criteria (strict CSP)
+
+- Every element adopts the same constructed stylesheet and renders no `<style>` element; it stays adopted after a reset, a re-render and the thanks.
+- Without `CSSStyleSheet` the element renders one `<style>` element with the same CSS and works as before.
+- On a page served with `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'` thumbs, scales and open feedback are styled and the browser reports no CSP violation; on a page without a CSP they look the same as 0.5.0. Checked by hand in Chromium (the tests run in happy-dom, which does not enforce CSP).
+- Covered by `test/csp.test.ts` and `test/csp-fallback.test.ts`.
+- IIFE bundle ≤ 8 kB min+gzip.
 
 ## Acceptance criteria (M6)
 

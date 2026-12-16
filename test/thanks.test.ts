@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/index';
 import { LANGS } from '../src/strings';
 import { FakeIO, comment, flush, mount, mockFetch, type Mounted } from './helpers';
+import { CSS } from '../src/element';
 
 beforeEach(() => {
   FakeIO.all = [];
@@ -204,7 +205,7 @@ describe('after-send="replace" (default)', () => {
     m.btn(1).click();
     await flush();
     expect(m.thanks().parentElement!.classList.contains('d')).toBe(true);
-    const css = m.q('style').textContent!;
+    const css = CSS;
     expect(css).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{[^@]*\.d\{animation:/);
   });
 
