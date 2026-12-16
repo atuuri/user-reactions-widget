@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/index';
 import { LANGS, language, strings } from '../src/strings';
 import { FakeIO, comment, flush, mount, mockFetch, type Mounted } from './helpers';
+import { CSS } from '../src/element';
 
 beforeEach(() => {
   FakeIO.all = [];
@@ -280,7 +281,7 @@ describe('after a final failed send', () => {
 });
 
 describe('styling', () => {
-  const css = () => mount().sr.querySelector('style')!.textContent!;
+  const css = () => CSS;
   // The media block holds rules and @keyframes (one more level of braces).
   const NO_PREF = /@media \(prefers-reduced-motion:no-preference\)\{((?:[^{}]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\})*)\}/;
 
