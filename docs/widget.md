@@ -26,7 +26,7 @@ The rule: **measuring a different thing is a different feature.** Several elemen
 ## Element
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.5.0/dist/user-reactions.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.6.0/dist/user-reactions.js" defer></script>
 
 <user-reactions project-key="pk_live_xxx" type="thumbs" feature="assistant-answer" subject="msg_8f2c"
   meta='{"model":"gpt-x","release":"2026.11.2"}' comment="on-negative" lang="fi"
