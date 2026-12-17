@@ -8,6 +8,9 @@ import { Window } from 'happy-dom';
 import { build } from 'vite';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { VERSION } from '../src/client';
+import { UserReactionsElement } from '../src/element';
+import { LANGS } from '../src/strings';
+import { MANGLED } from '../tools/mangle';
 
 let dir: string;
 let iife: string;
@@ -88,6 +91,9 @@ it('the built bundle renders an nps scale, 0 to 10, and sends 0', async () => {
   const { window, document, posts, errors } = await page(`<!doctype html><html><body>${el}<script>BUNDLE</script></body></html>`);
   const sr = document.querySelector('user-reactions')!.shadowRoot!;
   expect([...sr.querySelectorAll('button[data-s]')].map((b) => b.textContent)).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+  expect(sr.querySelector('button[data-s="0"]')!.getAttribute('aria-label')).toBe('0 of 10 – not at all likely');
+  expect(sr.querySelector('[part=send]')!.textContent).toBe('Send');
+  expect(sr.querySelector('textarea')!.getAttribute('placeholder')).toBe('Tell us more (optional)');
   (sr.querySelector('button[data-s="0"]') as unknown as HTMLButtonElement).click();
   await window.happyDOM.waitUntilComplete();
   expect(posts.map((p) => p.body)).toEqual([expect.objectContaining({ type: 'nps', score: 0, feature: 'nps-page' })]);
@@ -110,4 +116,14 @@ it('UserReactions.setStrings in the built bundle updates elements already render
   expect(posts.map((p) => p.body)).toEqual([expect.objectContaining({ type: 'thumbs', score: 1 })]);
   expect(errors).toEqual([]);
   await window.happyDOM.close();
+});
+
+it('the minifier shortens no Strings key, attribute, event field or wire field', () => {
+  const kept = [
+    ...Object.keys(LANGS.en),
+    ...['score', 'type', 'feature', 'subject', 'meta', 'comment', 'locale', 'client', 'id', 'code', 'message', 'reason'],
+    ...UserReactionsElement.observedAttributes,
+    ...['refresh', 'replace', 'key', 'max', 'hidden', 'send', 'mode'],
+  ];
+  expect(kept.filter((k) => MANGLED.test(k))).toEqual([]);
 });

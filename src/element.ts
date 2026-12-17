@@ -81,7 +81,7 @@ export const CSS =
   `box-sizing:border-box;max-width:min(30em,calc(100vw - 2*${OFF}));max-height:calc(100vh - 2*${OFF});overflow:auto;padding:1em 2.6em 1em 1em;` +
   `background:var(--ur-bg,Canvas);color:var(--ur-text,CanvasText);border:1px solid GrayText;border:1px solid color-mix(in srgb,currentColor 50%,transparent);` +
   `border-radius:min(var(--ur-radius,6px),12px);box-shadow:0 .25em 1em color-mix(in srgb,currentColor 20%,transparent)}` +
-  `@media (max-width:480px){${F}{inset-inline-start:${SAFE}}}` +
+  `@media (max-width:480px){${F}{inset-inline-start:${SAFE};padding:2.4em .75em 1em}}` +
   `.x{position:absolute;inset-block-start:.4em;inset-inline-end:.4em;padding:.25em;border-color:transparent}` +
   `.r{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ur-gap,.5em)}` +
   `[part=question],[part=scale-label]{color:var(--ur-muted,inherit)}` +
@@ -516,7 +516,7 @@ export class UserReactionsElement extends Base {
   }
 
   /** Queues one feedback POST; resolves true on success. Requests stay in click order. */
-  private send(comment?: string): Promise<boolean> {
+  private queue(comment?: string): Promise<boolean> {
     const { type, feature, subject, meta, locale } = this.c!;
     const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, feature, subject, meta, comment, locale, client: `widget@${VERSION}` });
     const g = this.gen;
@@ -559,7 +559,7 @@ export class UserReactionsElement extends Base {
     this.$('form').hidden = !ask;
     this.$('[part=thanks]').textContent = ask ? '' : this.thx();
     this.emit<RatedDetail>('rated', { id: this.fid, type: c.type, score, feature: c.feature, subject: c.subject });
-    this.send();
+    this.queue();
   }
 
   private async submit() {
@@ -574,7 +574,7 @@ export class UserReactionsElement extends Base {
       const g = this.gen;
       const id = this.fid;
       btn.disabled = true;
-      const ok = await this.send(comment);
+      const ok = await this.queue(comment);
       btn.disabled = false;
       if (!ok || g != this.gen || this.done) return; // error already fired: the box stays open with the text
       if (keep) {
@@ -591,7 +591,7 @@ export class UserReactionsElement extends Base {
       const g = this.gen;
       btn.disabled = true;
       // An empty Send is final once the rating is accepted, so it waits for the latest rating request.
-      const ok = await (comment ? this.send(comment) : this.q);
+      const ok = await (comment ? this.queue(comment) : this.q);
       btn.disabled = false;
       if (!ok || g != this.gen || this.done) return; // error already fired, or the element was reset; keep the text so the user can retry
       this.done = true;
