@@ -2,10 +2,13 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.7.0
 
 ### Added
 - `type="nps"`: Net Promoter Score, an 11-point scale from 0 to 10 with the standard question ("How likely are you to recommend us to a friend or colleague?") in every built-in language; the ends are named in the button labels and captions. `comment="on-negative"` opens the comment box for detractors (0–6). `sendFeedback` accepts `type: "nps"`. New `setStrings` keys `nps` and `npsPoints`. API contract 0.3.0: `nps` in `type` for feedback and impressions, `score` up to 10. An ingest server that does not know `nps` answers `400`, so update the server before you release this.
+
+### Changed
+- `placement="floating"` under 480 px wide: the close button gets a row of its own above the content, so the question and buttons use the card's full width (the 11 NPS buttons stay at least 24 px apart at 320 px). Wider screens are unchanged.
 
 ## 0.6.0
 
