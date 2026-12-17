@@ -71,6 +71,13 @@ export default defineConfig({
       formats: ['es', 'iife'],
       fileName: (format) => (format == 'es' ? 'user-reactions.mjs' : 'user-reactions.js'),
     },
+    rolldownOptions: {
+      output: {
+        // Bundle budget: shortens the element's private members. Only names no host API, wire field or public
+        // export uses: never `score`, `type`, `key`, `max`, `replace`, `hidden` or the like (all occurrences are renamed).
+        minify: { mangleProps: { include: /^(fid|failed|seen|thanked|hover|ptr|gone|timer|closer|floating|dismiss|thx|guard|expand|unwatch|rove|attr|emit|fail|init|watch|keep|gen|arm|count|send|rate|submit|buttons|done)$/ } },
+      },
+    },
   },
   test: {
     environment: 'happy-dom',

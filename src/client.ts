@@ -9,7 +9,7 @@ export const RETRY_DELAY_MS = 1000;
 export const MAX_COMMENT = 2000;
 
 /** Rating types carry a score; `open` is free text with no score. */
-export type RatingType = 'thumbs' | 'csat' | 'ces';
+export type RatingType = 'thumbs' | 'csat' | 'ces' | 'nps';
 export type FeedbackType = RatingType | 'open';
 export type Meta = Record<string, string>;
 export type ErrorCode = 'invalid-attribute' | 'invalid-meta' | 'network' | 'http' | 'internal';

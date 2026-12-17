@@ -497,7 +497,7 @@ describe('attributes', () => {
     [{ feature: '   ' }, 'feature is required (max 100 characters)'],
     [{ subject: 'x'.repeat(201) }, 'subject is too long (max 200 characters)'],
     [{ type: null }, 'type "" is not supported'],
-    [{ type: 'nps' }, 'type "nps" is not supported'],
+    [{ type: 'stars' }, 'type "stars" is not supported'],
   ])('invalid %o fires invalid-attribute and renders nothing', async (attrs, message) => {
     const net = mockFetch();
     const m = mount(attrs);

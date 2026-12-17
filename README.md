@@ -2,7 +2,7 @@
 
 `<user-reactions>` is a feedback element you place in a user flow, such as a knowledge base answer or an AI chat response. Built to measure changes in user experience with light setup.
 
-The element captures a rating (thumbs up/down, CSAT or CES), an optional comment and the context you pass in (`feature`, `subject`, `meta`), counts impressions so the response rate is measurable, and sends it to your feedback API.
+The element captures a rating (thumbs up/down, CSAT, CES or NPS), an optional comment and the context you pass in (`feature`, `subject`, `meta`), counts impressions so the response rate is measurable, and sends it to your feedback API.
 
 - Vanilla Web Component, no runtime dependencies, under 8 kB min+gzip.
 - No cookies, no storage, no fingerprinting. Only the ids you pass in.
@@ -49,6 +49,7 @@ Built in: English (default), Finnish, Swedish, German, Spanish, French and Portu
     thumbs: "Was dit nuttig?",          // question for type="thumbs"
     csat: "Hoe tevreden bent u?",       // question for type="csat"
     ces: "Hoe makkelijk was dit?",      // question for type="ces"
+    nps: "Hoe waarschijnlijk is het dat u ons zou aanbevelen aan een vriend of collega?", // type="nps"
     open: "Feedback geven",             // toggle for type="open"
     up: "Nuttig",
     down: "Niet nuttig",
@@ -56,6 +57,7 @@ Built in: English (default), Finnish, Swedish, German, Spanish, French and Portu
     csatPoints: ["zeer ontevreden", "ontevreden", "neutraal", "tevreden", "zeer tevreden"],
     cesPoints: ["zeer moeilijk", "moeilijk", "enigszins moeilijk", "niet makkelijk, niet moeilijk",
       "enigszins makkelijk", "makkelijk", "zeer makkelijk"],
+    npsPoints: ["zeer onwaarschijnlijk", "zeer waarschijnlijk"], // the ends of 0–10
     placeholder: "Vertel ons meer (optioneel)",
     openPlaceholder: "Wat wilt u ons vertellen?",
     send: "Verzenden",
@@ -76,7 +78,7 @@ Built in: English (default), Finnish, Swedish, German, Spanish, French and Portu
 
 With npm: `import { setStrings } from "@user-reactions/widget";` and the same calls; the `Strings` type lists the keys.
 
-- `csatPoints` needs exactly 5 labels and `cesPoints` exactly 7, lowest score first. Entries of the wrong kind are ignored.
+- `csatPoints` needs exactly 5 labels, `cesPoints` exactly 7 and `npsPoints` exactly 2 (for 0 and 10), lowest score first. Entries of the wrong kind are ignored.
 - The `question` and `thanks` attributes still override the text for a single element.
 - Nothing is stored or sent: the strings stay in the page. Details in [Custom strings](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md#custom-strings-setstrings).
 

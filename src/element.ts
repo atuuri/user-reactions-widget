@@ -53,9 +53,9 @@ export function parseMeta(raw: string): Meta | undefined {
   }
 }
 
-/** Scale size for csat/ces (also the list of supported types), and the highest score that counts as negative for comment="on-negative". */
-const MAX: Record<FeedbackType, number> = { thumbs: 2, csat: 5, ces: 7, open: 0 };
-const NEG: Record<RatingType, number> = { thumbs: 0, csat: 2, ces: 3 };
+/** Highest score of each scale (also the list of supported types), and the highest score that counts as negative for comment="on-negative". NPS runs 0–10, the other scales from 1. */
+const MAX: Record<FeedbackType, number> = { thumbs: 2, csat: 5, ces: 7, nps: 10, open: 0 };
+const NEG: Record<RatingType, number> = { thumbs: 0, csat: 2, ces: 3, nps: 6 };
 /** Default comment length; the `maxlength` attribute changes it, up to the API's MAX_COMMENT. */
 const DEFAULT_MAX = 500;
 
@@ -85,7 +85,7 @@ export const CSS =
   `.x{position:absolute;inset-block-start:.4em;inset-inline-end:.4em;padding:.25em;border-color:transparent}` +
   `.r{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ur-gap,.5em)}` +
   `[part=question],[part=scale-label]{color:var(--ur-muted,inherit)}` +
-  `.s{align-items:baseline}.g{display:inline-flex;flex-direction:column;gap:.25em}.g>.r{flex-wrap:nowrap;gap:.3em}.n{min-width:2.2em;padding:.3em 0;justify-content:center}` +
+  `.s{align-items:baseline}.g{display:inline-flex;flex-direction:column;gap:.25em}.g>.r{flex-wrap:nowrap;gap:.3em}.n{min-width:2.2em;padding:.3em 0;justify-content:center}.p{flex:1 1 20em;max-width:30em}.p .n{flex:1;min-width:0}` +
   `[part=scale-label]{display:flex;justify-content:space-between;gap:1em;font-size:.8em}` +
   `button{${LINE};display:inline-flex;align-items:center;padding:.3em .55em;line-height:1;cursor:pointer}` +
   `button:hover{border-color:currentColor}[aria-disabled=true]{cursor:default;opacity:.7}` +
@@ -399,14 +399,15 @@ export class UserReactionsElement extends Base {
 
     // Thumbs: 👍 (1) then 👎 (0). Scales: 1..max, one Tab stop (roving tabindex) and end captions.
     const scale = type != 'thumbs';
+    const nps = type == 'nps';
     const max = MAX[type!];
-    const values = scale ? Array.from({ length: max }, (_, i) => i + 1) : [1, 0];
+    const values = scale ? Array.from({ length: max + +nps }, (_, i) => i + +!nps) : [1, 0];
     const buttons = values
-      .map((v) => `<button part="button" data-s="${v}" aria-pressed="false"${scale ? ` class="n" tabindex="${v == 1 ? 0 : -1}">${v}` : `>${ICON}`}</button>`)
+      .map((v, i) => `<button part="button" data-s="${v}" aria-pressed="false"${scale ? ` class="n" tabindex="${i ? -1 : 0}">${v}` : `>${ICON}`}</button>`)
       .join('');
     sr.innerHTML =
       `${this.st}<div ${ln} class="r${scale ? ' s' : ''}"><span part="question" id="q"></span>` +
-      `<span class="g" role="group" aria-labelledby="q"><span class="r">${buttons}</span>` +
+      `<span class="g${nps ? ' p' : ''}" role="group" aria-labelledby="q"><span class="r">${buttons}</span>` +
       (scale ? `<span part="scale-label" aria-hidden="true"><span></span><span></span></span>` : '') +
       `</span><span part="thanks" role="status"></span></div>${form}`;
 
@@ -414,16 +415,18 @@ export class UserReactionsElement extends Base {
     const q = this.$('[part=question]');
     q.textContent = this.attr('question') || s[type!];
     q.hidden = this.getAttribute('question')?.trim() === '';
-    const points = type == 'csat' ? s.csatPoints : s.cesPoints;
+    // NPS names only its ends: "0 of 10 – not at all likely", "5 of 10", "10 of 10 – extremely likely".
+    const points = s[`${type as RatingType}Points` as 'csatPoints'] || [];
+    const point = (v: number) => (nps ? (v ? (v == max ? points[1] : '') : points[0]) : points[v - 1]);
     if (scale) {
       const [lo, hi] = this.sr!.querySelectorAll('[part=scale-label] span');
       lo.textContent = cap(points[0]);
-      hi.textContent = cap(points[max - 1]);
+      hi.textContent = cap(points[points.length - 1]);
       this.$('.g').addEventListener('keydown', (e) => this.guard(() => this.key(e as KeyboardEvent)));
     }
     for (const b of this.buttons()) {
       const v = +b.dataset.s!;
-      const label = scale ? `${v} ${s.of} ${max} – ${points[v - 1]}` : v ? s.up : s.down;
+      const label = scale ? `${v} ${s.of} ${max}${point(v) ? ` – ${point(v)}` : ''}` : v ? s.up : s.down;
       b.setAttribute('aria-label', label);
       b.title = label;
       b.addEventListener('click', () => this.guard(() => this.rate(+b.dataset.s!)));

@@ -3,17 +3,18 @@
 Status: draft v1 (2026-11-12). The single source for behaviour, attributes, events and styling; the README only links here.
 
 ## Purpose
-A feedback element that teams drop next to an AI answer or a key flow, inline by default or as a [floating card](#floating-placement-placementfloating) in the corner of the page. It captures a rating, an optional comment (or, with `type="open"`, open feedback with no rating) and the context of what was rated (`feature`, `subject`, `meta`), and sends it to the ingest API (`docs/api/openapi.yaml`). The value is the context, not the buttons.
+A feedback element that teams drop next to an AI answer or a key flow, inline by default or as a [floating card](#floating-placement-placementfloating) in the corner of the page. It captures a rating (thumbs, CSAT, CES or NPS), an optional comment (or, with `type="open"`, open feedback with no rating) and the context of what was rated (`feature`, `subject`, `meta`), and sends it to the ingest API (`docs/api/openapi.yaml`). The value is the context, not the buttons.
 
 ## Feature, measures, subject and meta
 
-A **feature** is what you measure: an AI answer, search results, checkout. It has up to four measures, one per `type`:
+A **feature** is what you measure: an AI answer, search results, checkout. It has up to five measures, one per `type`:
 
 | Measure | `type` |
 |---|---|
 | Is it working? | `thumbs` |
 | Is it efficient? | `ces` (how easy it was) |
 | Is the user satisfied? | `csat` |
+| Would they recommend it? | `nps` (Net Promoter Score) |
 | What did we forget to ask? | `open` |
 
 Two attributes describe each rating within its feature:
@@ -40,11 +41,11 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 | Attribute | Required | Values | Notes |
 |---|---|---|---|
 | `project-key` | yes | string | Public, write-only project key. Sent as `X-Project-Key`. |
-| `type` | yes | `thumbs`, `csat`, `ces`, `open` | Scale to render, or `open` for free text with no rating ([Open feedback](#open-feedback-typeopen)). |
+| `type` | yes | `thumbs`, `csat`, `ces`, `nps`, `open` | Scale to render, or `open` for free text with no rating ([Open feedback](#open-feedback-typeopen)). |
 | `feature` | yes | string ≤ 100 | What is measured, e.g. `assistant-answer`, `checkout` ([Feature, measures, subject and meta](#feature-measures-subject-and-meta)). Only whitespace counts as missing. |
 | `subject` | no | string ≤ 200 | Which item was rated, e.g. message id, order step; one kind of item per feature. |
 | `meta` | no | JSON object, string values, ≤ 20 keys | Model, prompt version, release, experiment, or where the element sits when one feature has several ([Several elements on one feature](#several-elements-on-one-feature)). Invalid → ignored, `invalid-meta` fired. |
-| `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3. Ignored for `open`, which always has a text box. |
+| `comment` | no | `off` (default), `optional`, `on-negative` | `on-negative`: comment box only for thumbs down, CSAT 1–2, CES 1–3, NPS 0–6 (detractors). Ignored for `open`, which always has a text box. |
 | `question` | no | string | Overrides the question for this element (for every element, see [Custom strings](#custom-strings-setstrings)). `question=""` hides it; the default text still labels the button group for screen readers. For `open` it relabels the toggle, and an empty value keeps the default. |
 | `maxlength` | no | whole number, default `500` | Longest comment or open feedback, in characters. Capped at the API limit of 2000 (`MAX_COMMENT`); invalid values act as `500`. Changing it applies at once and does not reset. |
 | `after-send` | no | `replace` (default), `keep` | After the final send, `replace` leaves only the thanks text; `keep` keeps the question and buttons (0.1 behaviour). Unknown values act as `replace`. Read when feedback becomes final; changing it does not reset. |
@@ -65,11 +66,17 @@ Elements with the same `type` and `feature` are counted together: the request ca
 | `thumbs` | 👍 / 👎 (icons, labelled) | 1 = up, 0 = down |
 | `csat` | 1–5 | 5 = very satisfied |
 | `ces` | 1–7 | 7 = very easy |
+| `nps` | 0–10 | 10 = extremely likely to recommend |
 | `open` | none: a toggle and a text box | no score; `comment` is required |
 
 Scale buttons show the number and are labelled "`n` of `max` – `point`" (also the tooltip). Points, lowest first:
 - `csat`: very dissatisfied, dissatisfied, neutral, satisfied, very satisfied.
 - `ces`: very difficult, difficult, somewhat difficult, neither easy nor difficult, somewhat easy, easy, very easy.
+- `nps`: only the ends are named, as in the standard NPS question: "0 of 10 – not at all likely", "5 of 10", "10 of 10 – extremely likely". The default question is the standard one, "How likely are you to recommend us to a friend or colleague?"; most sites name the product with `question` ("How likely are you to recommend Acme to a friend or colleague?").
+
+The 11 NPS buttons share the width of the line (up to about 30em) and shrink together on narrow screens, so the scale stays on one line down to a 320 px wide phone.
+
+The widget sends the raw score. The Net Promoter Score itself (the percentage of promoters, 9–10, minus the percentage of detractors, 0–6) is worked out by the reports.
 
 Captions under the first and last button name the ends; they are `aria-hidden`, since the button labels already say it.
 
@@ -175,12 +182,13 @@ With npm: `import { setStrings } from "@user-reactions/widget"`; the `Strings` t
 
 | Key | Used for | English |
 |---|---|---|
-| `thumbs`, `csat`, `ces` | Question of each type | "Was this helpful?", "How satisfied are you?", "How easy was this?" |
+| `thumbs`, `csat`, `ces`, `nps` | Question of each type | "Was this helpful?", "How satisfied are you?", "How easy was this?", "How likely are you to recommend us to a friend or colleague?" |
 | `open` | Toggle of `type="open"` | "Give feedback" |
 | `up`, `down` | Thumbs button labels | "Helpful", "Not helpful" |
 | `of` | Scale button labels, "1 of 5 – …" | "of" |
 | `csatPoints` | List of 5 labels, lowest score first; the first and last are also the end captions | "very dissatisfied" … "very satisfied" |
 | `cesPoints` | List of 7 labels, lowest score first | "very difficult" … "very easy" |
+| `npsPoints` | List of 2 labels: for 0 and for 10; also the end captions | "not at all likely", "extremely likely" |
 | `placeholder` | Comment box placeholder and label | "Tell us more (optional)" |
 | `openPlaceholder` | Text box placeholder and label for `type="open"` | "What would you like to tell us?" |
 | `send` | Send button | "Send" |
@@ -191,7 +199,7 @@ With npm: `import { setStrings } from "@user-reactions/widget"`; the `Strings` t
 - So the order of calls does not matter: `setStrings("pt", …)` after `setStrings("pt-PT", …)` still reaches `pt-PT` for the strings `pt-PT` did not set, and a later `setStrings("en", …)` still reaches the untranslated strings of an added language. The site's English strings never replace a built-in language's strings.
 - Point lists are copied when set; changing the array afterwards has no effect.
 - `lang` is matched without regard to case, and every `_` counts as `-` (`zh_Hant_TW` is `zh-Hant-TW`). It must be made of letters, digits and hyphens, or the call does nothing.
-- Entries that are not a non-empty string (or, for the two point lists, a list of exactly 5 or 7 non-empty strings) and unknown keys are ignored. The function never throws.
+- Entries that are not a non-empty string (or, for the point lists, a list of exactly 5, 7 or 2 non-empty strings) and unknown keys are ignored. The function never throws.
 - Strings are shown as text, never as HTML.
 - The `question` and `thanks` attributes still win for their element.
 - It can be called before or after elements render. An element already on the page is rendered again only if its own strings changed (a call for `nl` does not touch a `de` element) and it is not in use: not rated, typed into, replaced by thanks or dismissed, not holding keyboard focus, and its open feedback box not open. So focus and typed text are never lost. That is not a reset: no second impression is sent. Elements left alone pick the strings up at their next reset (behaviour 8); an element that was detached during the call picks them up when it is attached again. If one element fails to render again, it fires `error` and the others are still updated.
@@ -222,7 +230,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 ## Accessibility
 
 - Labelled buttons ("Helpful", "Not helpful", "1 of 5 – very dissatisfied"), `aria-pressed` on the selected one.
-- Scales are one Tab stop (selected button, else the first). ←/→ and ↑/↓ move focus without selecting, Home/End jump to the ends, Enter/Space select. Thumbs keep both buttons in the Tab order.
+- Scales are one Tab stop (selected button, else the first: 1, or 0 for NPS). ←/→ and ↑/↓ move focus without selecting, Home/End jump to the ends, Enter/Space select. Thumbs keep both buttons in the Tab order.
 - Open feedback: the toggle is a real `<button>` with `aria-expanded` and `aria-controls`; Escape in the box closes it and returns focus to the toggle.
 - Thanks is announced with `role="status"`. After `replace`, focus that was inside the element moves to the thanks text.
 - Floating card: a labelled close button ("Close", "Sulje", "Stäng") and Escape; not a modal, so no focus trap and no auto-focus.
@@ -246,6 +254,19 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 9. **More languages** – done (0.4.0): German, Spanish, French and Brazilian Portuguese (`de`, `es`, `fr`, `pt`) for every built-in string, in the same bundle and within the 8 kB budget. Native-speaker review pending. Demo locale picker lists them.
 10. **Custom strings** – done (0.6.0): `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
 11. **Strict CSP** – done (0.6.0): styles from a constructed stylesheet instead of a `<style>` element ([Styling](#styling)).
+12. **NPS** – in progress: `type="nps"`, an 11-point scale from 0 to 10 with the standard question in every built-in language, `comment="on-negative"` for detractors (0–6), and the headless client. API contract 0.3.0 adds `nps` to `type` in feedback and impressions and raises the `score` maximum to 10. Needs the ingest server to accept `type: "nps"` (and the dashboard to show it) before release. Demo example.
+
+## Acceptance criteria (NPS)
+
+- `type="nps"` renders 11 buttons, 0 to 10, labelled "`n` of 10", with the ends named ("0 of 10 – not at all likely", "10 of 10 – extremely likely") and captioned; one Tab stop, starting on 0; arrows, Home and End as for the other scales.
+- Every score from 0 to 10 is sent as given and matches the contract; `rated` carries it, 0 included. A change re-sends with the same `id`.
+- `comment="on-negative"` opens the box for 0–6 and not for 7–10.
+- The impression carries `type: "nps"`.
+- The question and both end labels exist in every built-in language and can be changed with `setStrings` (`nps`, `npsPoints`).
+- `sendFeedback({ type: "nps", score })` sends the same payload with `client: "headless@…"`.
+- The scale fits one line on a 320 px wide screen.
+- Covered by `test/nps.test.ts` and, for the built bundle, `test/embed.test.ts`.
+- IIFE bundle ≤ 8 kB min+gzip.
 
 ## Acceptance criteria (strict CSP)
 
@@ -323,4 +344,4 @@ Left for later: a feedback flag such as `impressions: false` (an API contract ch
 
 ## Out of scope
 
-Targeting and triggers, triggered pop-ups and modals, multi-question surveys, NPS, native iOS/Android SDKs, offline queueing, analytics, any storage of user identity.
+Targeting and triggers, triggered pop-ups and modals, multi-question surveys, native iOS/Android SDKs, offline queueing, analytics, any storage of user identity.

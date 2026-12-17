@@ -16,7 +16,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const TYPES = ['thumbs', 'csat', 'ces'] as const;
+const TYPES = ['thumbs', 'csat', 'ces', 'nps'] as const;
 
 /** Every string a user can see or hear: text, labels, tooltips and the placeholder (style excluded). */
 function visible(m: Mounted) {
@@ -47,6 +47,7 @@ describe('translated strings', () => {
       expect(Object.keys(s).sort(), lang).toEqual(Object.keys(LANGS.en).sort());
       expect(s.csatPoints, lang).toHaveLength(5);
       expect(s.cesPoints, lang).toHaveLength(7);
+      expect(s.npsPoints, lang).toHaveLength(2);
       for (const v of Object.values(s).flat()) expect(v.trim(), lang).not.toBe('');
     }
   });
@@ -239,7 +240,7 @@ describe('attribute reset (behaviour 8)', () => {
 
   it('an invalid element recovers once its type is fixed', async () => {
     mockFetch();
-    const m = mount({ type: 'nps' });
+    const m = mount({ type: 'stars' });
     expect(m.sr.querySelector('button')).toBeNull();
     m.el.setAttribute('type', 'thumbs');
     expect(m.sr.querySelectorAll('button[data-s]')).toHaveLength(2);
