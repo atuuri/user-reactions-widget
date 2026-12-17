@@ -8,7 +8,7 @@ The element captures a rating (thumbs up/down, CSAT, CES or NPS), an optional co
 - No cookies, no storage, no fingerprinting. Only the ids you pass in.
 - Never breaks the host page: problems surface as a `user-reactions:error` event.
 
-Status: `0.7.0` (milestones M1–M6: thumbs, CSAT/CES/NPS scales, seven languages (en, fi, sv, de, es, fr, pt), thanks replacement, open feedback, floating placement; `surface` renamed to `feature` in 0.3.0; `impressions="off"` in 0.4.0; `surface` alias removed in 0.5.0; `setStrings` and strict-CSP styling in 0.6.0; `type="nps"` in 0.7.0). Full reference: attributes, behaviour, events, headless client and styling in the [widget spec](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md); API contract in [`openapi.yaml`](https://github.com/atuuri/user-reactions-widget/blob/main/docs/api/openapi.yaml).
+Status: `0.7.0` (thumbs, CSAT/CES/NPS scales, seven languages (en, fi, sv, de, es, fr, pt), thanks replacement, open feedback, floating placement; `surface` renamed to `feature` in 0.3.0; `impressions="off"` in 0.4.0; `surface` alias removed in 0.5.0; `setStrings` and strict-CSP styling in 0.6.0; `type="nps"` in 0.7.0). Full reference: attributes, behaviour, events, headless client and styling in the [widget spec](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md); API contract in [`openapi.yaml`](https://github.com/atuuri/user-reactions-widget/blob/main/docs/api/openapi.yaml).
 
 ## Install
 
