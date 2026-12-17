@@ -1,7 +1,7 @@
 {
   "name": "@user-reactions/widget",
   "version": "0.6.0",
-  "description": "Embeddable feedback element (thumbs, CSAT, CES) for AI answers and key product flows, plus a tiny headless client.",
+  "description": "Embeddable feedback element (thumbs, CSAT, CES, NPS) for AI answers and key product flows, plus a tiny headless client.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,6 +18,7 @@
     "thumbs",
     "csat",
     "ces",
+    "nps",
     "ai",
     "llm",
     "rating"

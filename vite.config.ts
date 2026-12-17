@@ -4,6 +4,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { readFileSync } from 'node:fs';
 import { validateRequest } from './tools/openapi.ts';
+import { MANGLED } from './tools/mangle.ts';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 
@@ -70,6 +71,12 @@ export default defineConfig({
       name: 'UserReactions',
       formats: ['es', 'iife'],
       fileName: (format) => (format == 'es' ? 'user-reactions.mjs' : 'user-reactions.js'),
+    },
+    rolldownOptions: {
+      output: {
+        // Bundle budget: shortens the element's private members (tools/mangle.ts says which names may be listed).
+        minify: { mangleProps: { include: MANGLED } },
+      },
     },
   },
   test: {

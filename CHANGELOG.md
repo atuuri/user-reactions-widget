@@ -4,6 +4,9 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 
 ## Unreleased
 
+### Added
+- `type="nps"`: Net Promoter Score, an 11-point scale from 0 to 10 with the standard question ("How likely are you to recommend us to a friend or colleague?") in every built-in language; the ends are named in the button labels and captions. `comment="on-negative"` opens the comment box for detractors (0–6). `sendFeedback` accepts `type: "nps"`. New `setStrings` keys `nps` and `npsPoints`. API contract 0.3.0: `nps` in `type` for feedback and impressions, `score` up to 10. An ingest server that does not know `nps` answers `400`, so update the server before you release this.
+
 ## 0.6.0
 
 ### Fixed

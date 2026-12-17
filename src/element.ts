@@ -53,9 +53,9 @@ export function parseMeta(raw: string): Meta | undefined {
   }
 }
 
-/** Scale size for csat/ces (also the list of supported types), and the highest score that counts as negative for comment="on-negative". */
-const MAX: Record<FeedbackType, number> = { thumbs: 2, csat: 5, ces: 7, open: 0 };
-const NEG: Record<RatingType, number> = { thumbs: 0, csat: 2, ces: 3 };
+/** Highest score of each scale (also the list of supported types), and the highest score that counts as negative for comment="on-negative". NPS runs 0–10, the other scales from 1. */
+const MAX: Record<FeedbackType, number> = { thumbs: 2, csat: 5, ces: 7, nps: 10, open: 0 };
+const NEG: Record<RatingType, number> = { thumbs: 0, csat: 2, ces: 3, nps: 6 };
 /** Default comment length; the `maxlength` attribute changes it, up to the API's MAX_COMMENT. */
 const DEFAULT_MAX = 500;
 
@@ -81,11 +81,11 @@ export const CSS =
   `box-sizing:border-box;max-width:min(30em,calc(100vw - 2*${OFF}));max-height:calc(100vh - 2*${OFF});overflow:auto;padding:1em 2.6em 1em 1em;` +
   `background:var(--ur-bg,Canvas);color:var(--ur-text,CanvasText);border:1px solid GrayText;border:1px solid color-mix(in srgb,currentColor 50%,transparent);` +
   `border-radius:min(var(--ur-radius,6px),12px);box-shadow:0 .25em 1em color-mix(in srgb,currentColor 20%,transparent)}` +
-  `@media (max-width:480px){${F}{inset-inline-start:${SAFE}}}` +
+  `@media (max-width:480px){${F}{inset-inline-start:${SAFE};padding:2.4em .75em 1em}}` +
   `.x{position:absolute;inset-block-start:.4em;inset-inline-end:.4em;padding:.25em;border-color:transparent}` +
   `.r{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ur-gap,.5em)}` +
   `[part=question],[part=scale-label]{color:var(--ur-muted,inherit)}` +
-  `.s{align-items:baseline}.g{display:inline-flex;flex-direction:column;gap:.25em}.g>.r{flex-wrap:nowrap;gap:.3em}.n{min-width:2.2em;padding:.3em 0;justify-content:center}` +
+  `.s{align-items:baseline}.g{display:inline-flex;flex-direction:column;gap:.25em}.g>.r{flex-wrap:nowrap;gap:.3em}.n{min-width:2.2em;padding:.3em 0;justify-content:center}.p{flex:1 1 20em;max-width:30em}.p .n{flex:1;min-width:0}` +
   `[part=scale-label]{display:flex;justify-content:space-between;gap:1em;font-size:.8em}` +
   `button{${LINE};display:inline-flex;align-items:center;padding:.3em .55em;line-height:1;cursor:pointer}` +
   `button:hover{border-color:currentColor}[aria-disabled=true]{cursor:default;opacity:.7}` +
@@ -399,14 +399,15 @@ export class UserReactionsElement extends Base {
 
     // Thumbs: 👍 (1) then 👎 (0). Scales: 1..max, one Tab stop (roving tabindex) and end captions.
     const scale = type != 'thumbs';
+    const nps = type == 'nps';
     const max = MAX[type!];
-    const values = scale ? Array.from({ length: max }, (_, i) => i + 1) : [1, 0];
+    const values = scale ? Array.from({ length: max + +nps }, (_, i) => i + +!nps) : [1, 0];
     const buttons = values
-      .map((v) => `<button part="button" data-s="${v}" aria-pressed="false"${scale ? ` class="n" tabindex="${v == 1 ? 0 : -1}">${v}` : `>${ICON}`}</button>`)
+      .map((v, i) => `<button part="button" data-s="${v}" aria-pressed="false"${scale ? ` class="n" tabindex="${i ? -1 : 0}">${v}` : `>${ICON}`}</button>`)
       .join('');
     sr.innerHTML =
       `${this.st}<div ${ln} class="r${scale ? ' s' : ''}"><span part="question" id="q"></span>` +
-      `<span class="g" role="group" aria-labelledby="q"><span class="r">${buttons}</span>` +
+      `<span class="g${nps ? ' p' : ''}" role="group" aria-labelledby="q"><span class="r">${buttons}</span>` +
       (scale ? `<span part="scale-label" aria-hidden="true"><span></span><span></span></span>` : '') +
       `</span><span part="thanks" role="status"></span></div>${form}`;
 
@@ -414,16 +415,18 @@ export class UserReactionsElement extends Base {
     const q = this.$('[part=question]');
     q.textContent = this.attr('question') || s[type!];
     q.hidden = this.getAttribute('question')?.trim() === '';
-    const points = type == 'csat' ? s.csatPoints : s.cesPoints;
+    // NPS names only its ends: "0 of 10 – not at all likely", "5 of 10", "10 of 10 – extremely likely".
+    const points = s[`${type as RatingType}Points` as 'csatPoints'] || [];
+    const point = (v: number) => (nps ? (v ? (v == max ? points[1] : '') : points[0]) : points[v - 1]);
     if (scale) {
       const [lo, hi] = this.sr!.querySelectorAll('[part=scale-label] span');
       lo.textContent = cap(points[0]);
-      hi.textContent = cap(points[max - 1]);
+      hi.textContent = cap(points[points.length - 1]);
       this.$('.g').addEventListener('keydown', (e) => this.guard(() => this.key(e as KeyboardEvent)));
     }
     for (const b of this.buttons()) {
       const v = +b.dataset.s!;
-      const label = scale ? `${v} ${s.of} ${max} – ${points[v - 1]}` : v ? s.up : s.down;
+      const label = scale ? `${v} ${s.of} ${max}${point(v) ? ` – ${point(v)}` : ''}` : v ? s.up : s.down;
       b.setAttribute('aria-label', label);
       b.title = label;
       b.addEventListener('click', () => this.guard(() => this.rate(+b.dataset.s!)));
@@ -513,7 +516,7 @@ export class UserReactionsElement extends Base {
   }
 
   /** Queues one feedback POST; resolves true on success. Requests stay in click order. */
-  private send(comment?: string): Promise<boolean> {
+  private queue(comment?: string): Promise<boolean> {
     const { type, feature, subject, meta, locale } = this.c!;
     const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, feature, subject, meta, comment, locale, client: `widget@${VERSION}` });
     const g = this.gen;
@@ -556,7 +559,7 @@ export class UserReactionsElement extends Base {
     this.$('form').hidden = !ask;
     this.$('[part=thanks]').textContent = ask ? '' : this.thx();
     this.emit<RatedDetail>('rated', { id: this.fid, type: c.type, score, feature: c.feature, subject: c.subject });
-    this.send();
+    this.queue();
   }
 
   private async submit() {
@@ -571,7 +574,7 @@ export class UserReactionsElement extends Base {
       const g = this.gen;
       const id = this.fid;
       btn.disabled = true;
-      const ok = await this.send(comment);
+      const ok = await this.queue(comment);
       btn.disabled = false;
       if (!ok || g != this.gen || this.done) return; // error already fired: the box stays open with the text
       if (keep) {
@@ -588,7 +591,7 @@ export class UserReactionsElement extends Base {
       const g = this.gen;
       btn.disabled = true;
       // An empty Send is final once the rating is accepted, so it waits for the latest rating request.
-      const ok = await (comment ? this.send(comment) : this.q);
+      const ok = await (comment ? this.queue(comment) : this.q);
       btn.disabled = false;
       if (!ok || g != this.gen || this.done) return; // error already fired, or the element was reset; keep the text so the user can retry
       this.done = true;

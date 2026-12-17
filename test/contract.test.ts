@@ -31,8 +31,8 @@ describe('the validator', () => {
   it.each([
     [{ extra: 1 }, 'unexpected property "extra"'],
     [{ id: 'not-a-uuid' }, 'not a uuid'],
-    [{ type: 'nps' }, 'not one of thumbs, csat, ces'],
-    [{ score: 8 }, 'above 7'],
+    [{ type: 'stars' }, 'not one of thumbs, csat, ces, nps, open'],
+    [{ score: 11 }, 'above 10'],
     [{ score: 0.5 }, 'expected integer'],
     [{ feature: '' }, 'shorter than 1'],
     [{ feature: ' \t ' }, 'does not match'],

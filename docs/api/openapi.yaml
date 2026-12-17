@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Feedback ingest API
-  version: 0.2.0
+  version: 0.3.0
   description: >
     Public, write-only API used by the widget and the headless client.
     Authenticated with a public project key. Must allow CORS from any origin.
@@ -42,6 +42,15 @@ paths:
                   feature: checkout
                   locale: en
                   client: widget@0.1.0
+              nps:
+                value:
+                  id: 9c1e7b52-4d3a-4f6e-8a0b-5e2f7c9d1b44
+                  type: nps
+                  score: 4
+                  feature: account-settings
+                  comment: Exports are too slow.
+                  locale: en
+                  client: widget@0.7.0
               open:
                 value:
                   id: 3f6b2c7e-8a1d-4e5f-9b2a-6c4d8e0f1a23
@@ -100,7 +109,7 @@ components:
       type: object
       additionalProperties: false
       description: >
-        A rating (thumbs, csat, ces) carries a score and an optional comment.
+        A rating (thumbs, csat, ces, nps) carries a score and an optional comment.
         Open feedback (type open) is free text with no rating: comment is required and score is not allowed.
       required: [id, type, feature]
       if:
@@ -117,12 +126,12 @@ components:
           description: Client-generated. Re-posting the same id updates the item.
         type:
           type: string
-          enum: [thumbs, csat, ces, open]
+          enum: [thumbs, csat, ces, nps, open]
         score:
           type: integer
-          description: thumbs 0–1, csat 1–5, ces 1–7. Server validates range per type. Not sent for open.
+          description: thumbs 0–1, csat 1–5, ces 1–7, nps 0–10. Server validates range per type. Not sent for open.
           minimum: 0
-          maximum: 7
+          maximum: 10
         feature:
           type: string
           minLength: 1
@@ -144,7 +153,7 @@ components:
       properties:
         type:
           type: string
-          enum: [thumbs, csat, ces, open]
+          enum: [thumbs, csat, ces, nps, open]
         feature:
           type: string
           minLength: 1
