@@ -356,6 +356,7 @@ An impression is therefore sent in the contract's second form: `POST /v1/impress
 - Feedback is unchanged (JSON, `X-Project-Key`, with a preflight): ratings are few next to views.
 - `fetch`, not `navigator.sendBeacon`: a beacon gives no answer, so a failure could not fire `error`, and content blockers stop beacons more often.
 - A server that implements the contract must accept the `text/plain` form before a page loads this version, or its impressions fail (`http` error events; feedback still works).
+- When debugging: a server answers `401` to a `text/plain` body it cannot read as a JSON object with a `key`, so a `401` on an impression can mean a mangled body as well as a wrong key.
 - `npm run test:browsers` (after `npm run build`) loads the built element in Chromium, Firefox and WebKit on one origin, with an API on another, and counts what arrives. CI runs it on every pull request and before a release. Happy-dom cannot test this: only a browser decides whether to ask first.
 
 ## Acceptance criteria (impression without a preflight)
