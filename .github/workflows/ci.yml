@@ -64,3 +64,29 @@ jobs:
           name: dist
           path: dist/
           retention-days: 14
+
+  browsers:
+    # A view must be one request with no CORS preflight (docs/widget.md → Behaviour 2). Only a
+    # browser decides whether to ask first, so the built element is run in all three engines.
+    name: Browsers (Chromium, Firefox, WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm run build
+
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Requests the element sends to another origin
+        run: npm run test:browsers

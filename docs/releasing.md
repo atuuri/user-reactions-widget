@@ -1,6 +1,6 @@
 # Releasing
 
-`.github/workflows/release.yml` publishes `@user-reactions/widget` to npm when a `v*` tag is pushed: verify (tag = package.json, tag on main, typecheck, tests, build, size, pack check) → wait for approval in the `npm-publish` environment → npm publish via trusted publishing (OIDC, no stored token) → GitHub Release with the CDN URL and SRI hash. jsDelivr and unpkg serve the npm files automatically. Pre-releases (`0.2.0-beta.1`) get the `next` dist-tag and never become the default install.
+`.github/workflows/release.yml` publishes `@user-reactions/widget` to npm when a `v*` tag is pushed: verify (tag = package.json, tag on main, typecheck, tests, build, size, pack check, the requests check in three browsers) → wait for approval in the `npm-publish` environment → npm publish via trusted publishing (OIDC, no stored token) → GitHub Release with the CDN URL and SRI hash. jsDelivr and unpkg serve the npm files automatically. Pre-releases (`0.2.0-beta.1`) get the `next` dist-tag and never become the default install.
 
 ## Every release
 
@@ -8,7 +8,7 @@
    ```sh
    npm version 0.1.0 --no-git-tag-version   # or: patch | minor | prerelease --preid beta
    ```
-   Rename `## Unreleased` to `## 0.1.0` in `CHANGELOG.md`. Set the version in both script tags of the README: the install snippet, and the "Languages and custom strings" example (it holds `@VERSION` until the first release that includes `setStrings`; replace it then, and drop "From the release after 0.5.0" above it). Run `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run pack:check`. Open `Release 0.1.0`; merge once `Test (Node 22)` and `Test (Node 24)` pass.
+   Rename `## Unreleased` to `## 0.1.0` in `CHANGELOG.md`. Set the version in both script tags of the README: the install snippet, and the "Languages and custom strings" example (it holds `@VERSION` until the first release that includes `setStrings`; replace it then, and drop "From the release after 0.5.0" above it). Run `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run pack:check`, and `npm run test:browsers` where the browsers are installed (CI's `Browsers` job runs it in all three). Open `Release 0.1.0`; merge once `Test (Node 22)` and `Test (Node 24)` pass.
 2. **Tag (maintainer only)**, from the updated `main`:
    ```sh
    git checkout main && git pull

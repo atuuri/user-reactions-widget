@@ -99,6 +99,31 @@ describe('impressions', () => {
     expect(validateRequest('/v1/impressions', imp.body)).toEqual([]);
   });
 
+  it('sends the impression as text/plain with the key in the body, so the browser needs no preflight', async () => {
+    const net = mockFetch();
+    const m = mount({ subject: 'msg_1' });
+    FakeIO.show(m.el);
+    await flush();
+    const [imp] = net.impressions();
+    // No header at all: the browser then sends the string as text/plain, and any header of ours
+    // other than a safelisted one would bring the preflight back.
+    expect(imp.headers).toEqual({});
+    expect(imp.credentials).toBe('omit');
+    expect(imp.key).toBe('pk_test_123');
+    const sent = JSON.parse(net.fn.mock.calls[0][1].body as string);
+    expect(sent).toEqual({ key: 'pk_test_123', type: 'thumbs', feature: 'assistant-answer', subject: 'msg_1', client: `widget@${VERSION}` });
+  });
+
+  it('feedback is still JSON with the key in the header', async () => {
+    const net = mockFetch();
+    const m = mount();
+    m.btn(1).click();
+    await flush();
+    const [f] = net.feedback();
+    expect(f.headers).toEqual({ 'Content-Type': 'application/json', 'X-Project-Key': 'pk_test_123' });
+    expect(f.body.key).toBeUndefined();
+  });
+
   it('sends the meta with the impression, as with feedback; invalid meta is left out of both', async () => {
     const net = mockFetch();
     const withMeta = mount({ meta: '{"variant":"B","widget":"footer"}' });

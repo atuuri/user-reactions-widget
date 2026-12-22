@@ -168,5 +168,5 @@ document.addEventListener('user-reactions:error', (e) => entry('err', 'event err
 
 // Requests received by the mock endpoint (pushed by the Vite dev server).
 import.meta.hot?.on('ur:mock', (d: { status: number; path: string; projectKey: string; body: unknown; errors: string[] }) =>
-  entry(`s${String(d.status)[0]}`, `${d.status} POST ${d.path}  X-Project-Key: ${d.projectKey}`, d.errors.length ? { body: d.body, errors: d.errors } : d.body),
+  entry(`s${String(d.status)[0]}`, `${d.status} POST ${d.path}  key: ${d.projectKey}`, d.errors.length ? { body: d.body, errors: d.errors } : d.body),
 );

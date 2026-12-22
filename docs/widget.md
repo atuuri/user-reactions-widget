@@ -40,7 +40,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 
 | Attribute | Required | Values | Notes |
 |---|---|---|---|
-| `project-key` | yes | string | Public, write-only project key. Sent as `X-Project-Key`. |
+| `project-key` | yes | string | Public, write-only project key. Sent as `X-Project-Key` with feedback, and as `key` in the body of an impression. |
 | `type` | yes | `thumbs`, `csat`, `ces`, `nps`, `open` | Scale to render, or `open` for free text with no rating ([Open feedback](#open-feedback-typeopen)). |
 | `feature` | yes | string ≤ 100 | What is measured, e.g. `assistant-answer`, `checkout` ([Feature, measures, subject and meta](#feature-measures-subject-and-meta)). Only whitespace counts as missing. |
 | `subject` | no | string ≤ 200 | Which item was rated, e.g. message id, order step; one kind of item per feature. |
@@ -87,7 +87,7 @@ Captions under the first and last button name the ends; they are `aria-hidden`, 
 ## Behaviour
 
 1. **Render**: question and buttons. No network calls.
-2. **Impression**: the first time ≥ 50% is visible (IntersectionObserver), one `POST /v1/impressions` per element instance, so the response rate is measurable. It carries `type`, `feature`, `subject` and, when valid, the same `meta` as the element's feedback, so views can be counted per meta value. None with `impressions="off"`.
+2. **Impression**: the first time ≥ 50% is visible (IntersectionObserver), one `POST /v1/impressions` per element instance, so the response rate is measurable. It carries `type`, `feature`, `subject` and, when valid, the same `meta` as the element's feedback, so views can be counted per meta value. None with `impressions="off"`. It is sent as `text/plain` with the project key in the body and no header of its own, so a browser sends it to another origin without a CORS preflight: one request a view, not two ([below](#impression-without-a-preflight)).
 3. **Rate**: on click, mark the button selected and `POST /v1/feedback` with a client-generated UUID `id`.
 4. **Change rating**: another click re-sends with the **same `id`** (server upserts). Allowed until feedback is final (behaviour 6).
 5. **Comment** (if enabled for that score): textarea limited to `maxlength` characters (default 500, at most the API's 2000): typing and pasting stop there, and from 80% of the limit a `used / max` count (part `count`, e.g. `420 / 500`) shows under the box and describes it for screen readers. Send trims text to the limit, and Send, which re-posts the same `id` with `comment`, then shows thanks.
@@ -137,7 +137,7 @@ The element shows as a small card fixed to the bottom-right corner of the viewpo
 7. **Motion**: slide-in on show and fade-out on hide only under `prefers-reduced-motion: no-preference`.
 8. **One per page**: each floating element positions itself independently, so two would overlap. Use one floating element per page.
 
-Requests are JSON `POST`s with an `X-Project-Key` header, so browsers send a CORS preflight: the server must allow the page origin and the `Content-Type` and `X-Project-Key` headers.
+Feedback is a JSON `POST` with an `X-Project-Key` header, so browsers send a CORS preflight before it: the server must allow the page origin and the `Content-Type` and `X-Project-Key` headers. An impression needs no preflight ([Impression without a preflight](#impression-without-a-preflight)); the server must still answer it with `Access-Control-Allow-Origin`, or the element reports a `network` error.
 
 ## Events (CustomEvent, bubbles, composed)
 
@@ -255,6 +255,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 10. **Custom strings** – done (0.6.0): `setStrings` lets a site change any built-in string and supply a language the element does not ship ([Custom strings](#custom-strings-setstrings)). No new built-in languages. The demo adds Dutch through `setStrings`; the README shows how to supply a language.
 11. **Strict CSP** – done (0.6.0): styles from a constructed stylesheet instead of a `<style>` element ([Styling](#styling)).
 12. **NPS** – done (0.7.0): `type="nps"`, an 11-point scale from 0 to 10 with the standard question in every built-in language, `comment="on-negative"` for detractors (0–6), and the headless client. API contract 0.3.0 adds `nps` to `type` in feedback and impressions and raises the `score` maximum to 10. Requires an ingest server on API contract 0.3.0. Demo example.
+13. **Impression without a preflight** – done (unreleased): an impression is one request ([below](#impression-without-a-preflight)). API contract 0.4.0 adds the `text/plain` form of `POST /v1/impressions`. Needs the ingest server to accept that form before release.
 
 ## Acceptance criteria (NPS)
 
@@ -345,3 +346,21 @@ Left for later: a feedback flag such as `impressions: false` (an API contract ch
 ## Out of scope
 
 Targeting and triggers, triggered pop-ups and modals, multi-question surveys, native iOS/Android SDKs, offline queueing, analytics, any storage of user identity.
+
+## Impression without a preflight
+
+A browser asks a server on another origin for permission (an `OPTIONS` request, the CORS preflight) before a request that has a header of its own or a JSON content type. It remembers the answer only for a while (at most 2 hours in Chromium), per page origin, so the view of a new visitor was two requests to the ingest server, and a page with two elements sent four, since both asked before either answer came back.
+
+An impression is therefore sent in the contract's second form: `POST /v1/impressions` with the JSON as a `text/plain` body, the project key inside it as `key`, and no header set by the element. Browsers send that without asking first. The `Origin` header still comes with it, so a server can check where a view came from as before. Nothing else about the impression changes: when it is sent, what it carries, `impressions="off"`.
+
+- Feedback is unchanged (JSON, `X-Project-Key`, with a preflight): ratings are few next to views.
+- `fetch`, not `navigator.sendBeacon`: a beacon gives no answer, so a failure could not fire `error`, and content blockers stop beacons more often.
+- A server that implements the contract must accept the `text/plain` form before a page loads this version, or its impressions fail (`http` error events; feedback still works).
+- When debugging: a server answers `401` to a `text/plain` body it cannot read as a JSON object with a `key`, so a `401` on an impression can mean a mangled body as well as a wrong key.
+- `npm run test:browsers` (after `npm run build`) loads the built element in Chromium, Firefox and WebKit on one origin, with an API on another, and counts what arrives. CI runs it on every pull request and before a release. Happy-dom cannot test this: only a browser decides whether to ask first.
+
+## Acceptance criteria (impression without a preflight)
+
+- In Chromium, Firefox and WebKit, a new visitor's view of one element is exactly one request to the API, a `POST` with no `OPTIONS` before it; a page with two elements sends two.
+- That request carries `Origin`, a `text/plain` content type, no `X-Project-Key` header, and a body that is the contract's text/plain form: the impression with `key`.
+- Feedback is sent as before, and no `error` event fires on a page whose API accepts both forms.

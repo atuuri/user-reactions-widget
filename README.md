@@ -29,7 +29,7 @@ Or `npm install @user-reactions/widget`, then `import "@user-reactions/widget";`
 - Upgrading from 0.4: impressions now carry the element's `meta`, so your server must accept `meta` on `/v1/impressions` first (see the API contract), or impressions from elements with `meta` fail with HTTP 400. `surface` is no longer read: use `feature`.
 - Pin the version in the script tag. For a fixed file, add the `integrity` hash from the [release notes](https://github.com/atuuri/user-reactions-widget/releases).
 - Strict Content Security Policy: from 0.6.0 the element needs no `'unsafe-inline'`, hash or nonce in `style-src` (it uses a constructed stylesheet). Allow the script's origin in `script-src` and your `endpoint` in `connect-src`.
-- Your server must allow CORS preflight from the page origin with the `Content-Type` and `X-Project-Key` headers.
+- Your server must allow CORS preflight from the page origin with the `Content-Type` and `X-Project-Key` headers (feedback), and answer impressions with `Access-Control-Allow-Origin`. From the release after 0.7.0 an impression is a `text/plain` POST with the project key in its body, which browsers send without a preflight: your server must accept that form first (see the API contract).
 
 ```js
 document.addEventListener("user-reactions:rated", (e) => {

@@ -28,6 +28,8 @@ export interface FeedbackPayload {
 }
 
 export interface ImpressionPayload {
+  /** The project key: an impression is sent as text/plain and carries it in the body. */
+  key?: string;
   type: FeedbackType;
   feature: string;
   subject?: string;
@@ -90,8 +92,12 @@ const retryable = (e: ReactionsError) => e.code == 'network' || e.status == 429 
  * POST JSON to `${endpoint}${path}`. Retries once after 1 s on retryable failures.
  * Rejects with ReactionsError. No cookies are sent. Without an endpoint nothing is sent:
  * there is no hosted API yet, so a built-in default would only produce failed requests.
+ *
+ * `projectKey` null (impressions only, docs/api/openapi.yaml): the caller put the key in the body
+ * as `key`, and the body is sent as text/plain, with no header set. A browser sends such a request to another
+ * origin without a CORS preflight, so a view is one request and not two.
  */
-export async function post(endpoint: string | undefined, path: string, projectKey: string, body: object): Promise<Response> {
+export async function post(endpoint: string | undefined, path: string, projectKey: string | null, body: object): Promise<Response> {
   if (!endpoint) throw new ReactionsError('invalid-attribute', 'endpoint is required until the hosted API launches');
   const url = endpoint.replace(/\/+$/, '') + path;
   const attempt = async () => {
@@ -99,7 +105,8 @@ export async function post(endpoint: string | undefined, path: string, projectKe
     try {
       res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Project-Key': projectKey },
+        // A string body with no header is sent as text/plain, by the fetch standard.
+        headers: projectKey == null ? {} : { 'Content-Type': 'application/json', 'X-Project-Key': projectKey },
         body: JSON.stringify(body),
         credentials: 'omit',
       });

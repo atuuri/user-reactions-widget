@@ -27,8 +27,8 @@ If code and spec disagree, update the spec in the same PR or ask first.
 - Every source file starts with `// SPDX-License-Identifier: MIT`.
 
 ## Tooling
-- npm, Vite (library mode), Vitest + happy-dom; `yaml` for the dev-only contract validator (`tools/openapi.ts`).
-- Scripts: `npm run dev` (demo + mock endpoint), `build`, `test`, `typecheck`, `size`, `pack:check`.
+- npm, Vite (library mode), Vitest + happy-dom; `yaml` for the dev-only contract validator (`tools/openapi.ts`); `playwright` for the check in real browsers (`scripts/browser-check.mjs`).
+- Scripts: `npm run dev` (demo + mock endpoint), `build`, `test`, `typecheck`, `size`, `pack:check`, `test:browsers` (after `build`; counts the requests the element sends to another origin in Chromium, Firefox and WebKit).
 - Ask before adding any other dev dependency.
 
 ## Working style

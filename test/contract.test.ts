@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/index';
 import { MAX_COMMENT, VERSION, sendFeedback } from '../src/client';
-import { requestBody, spec, validateRequest } from '../tools/openapi';
+import { parseKeyed, plainExample, requestBody, spec, validateRequest } from '../tools/openapi';
 import { FakeIO, comment, flush, mount, mockFetch } from './helpers';
 
 const feedback = requestBody('/v1/feedback');
@@ -119,6 +119,29 @@ describe('payloads match the spec examples', () => {
     await flush();
     const body = net.impressions()[0].body;
     expect({ ...body, client: ex.client }).toEqual(ex);
+  });
+
+  it('the text/plain example is an Impression with the key added', () => {
+    const keyed = parseKeyed(plainExample('/v1/impressions'));
+    expect(keyed?.key).toBe('pk_live_xxx');
+    expect(validateRequest('/v1/impressions', keyed?.body)).toEqual([]);
+  });
+
+  it('a text/plain body without a string key is not an impression', () => {
+    for (const text of ['', 'not json', '[]', 'null', '{"type":"thumbs","feature":"f"}', '{"key":"","type":"thumbs","feature":"f"}', '{"key":7,"type":"thumbs","feature":"f"}'])
+      expect(parseKeyed(text)).toBeNull();
+  });
+
+  it('element: the impression is the text/plain form, and equals the example without its key', async () => {
+    const ex = parseKeyed(plainExample('/v1/impressions'))!;
+    const net = mockFetch();
+    const m = mount({ feature: ex.body.feature as string, subject: ex.body.subject as string });
+    FakeIO.show(m.el);
+    await flush();
+    const [imp] = net.impressions();
+    expect(imp.headers).toEqual({});
+    expect(imp.key).toBe('pk_test_123');
+    expect({ ...imp.body, client: ex.body.client }).toEqual(ex.body);
   });
 
   it('rejects impression meta that breaks the Feedback rules', () => {
