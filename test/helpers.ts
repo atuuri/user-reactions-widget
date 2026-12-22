@@ -6,7 +6,10 @@ export interface Call {
   path: string;
   headers: Record<string, string>;
   credentials?: RequestCredentials;
+  /** The payload. For a request with no headers (an impression, sent as text/plain) without its `key`, which is in `key`. */
   body: any;
+  /** The project key such a request carries in its body. */
+  key?: string;
 }
 
 type Reply = number | 'network' | (() => Promise<Response>);
@@ -18,13 +21,14 @@ type Reply = number | 'network' | (() => Promise<Response>);
 export function mockFetch(...replies: Reply[]) {
   const calls: Call[] = [];
   const fn = vi.fn(async (url: string, init: RequestInit) => {
-    calls.push({
-      url,
-      path: new URL(url, 'http://x').pathname,
-      headers: init.headers as Record<string, string>,
-      credentials: init.credentials,
-      body: JSON.parse(init.body as string),
-    });
+    const headers = init.headers as Record<string, string>;
+    const parsed = JSON.parse(init.body as string);
+    const call: Call = { url, path: new URL(url, 'http://x').pathname, headers, credentials: init.credentials, body: parsed };
+    if (!headers['Content-Type']) {
+      const { key, ...body } = parsed;
+      Object.assign(call, { key, body });
+    }
+    calls.push(call);
     const r = replies.shift() ?? 202;
     if (r == 'network') throw new TypeError('Failed to fetch');
     if (typeof r == 'function') return r();

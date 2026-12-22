@@ -4,6 +4,12 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 
 ## Unreleased
 
+### Changed
+- A view is one request instead of two. The impression is sent as `text/plain` with the project key in the body (`key`) and no header of its own, which a browser sends to another origin without a CORS preflight. Before, a new visitor's view was an `OPTIONS` and a `POST`, and a page with two elements sent four requests. The view, when it is sent and what it carries are unchanged, and so is feedback. API contract 0.4.0: `POST /v1/impressions` also accepts that form. An ingest server that does not know it yet answers `415` or `401` to every impression, so update the server before you release this. See [Impression without a preflight](docs/widget.md#impression-without-a-preflight).
+
+### Added
+- `npm run test:browsers`: the built element is loaded in Chromium, Firefox and WebKit and the requests it sends to another origin are counted, in CI and before a release (dev dependency `playwright`).
+
 ## 0.7.0
 
 ### Added

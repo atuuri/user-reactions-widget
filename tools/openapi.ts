@@ -88,3 +88,24 @@ export function validateRequest(path: string, body: unknown): string[] {
   check(requestBody(path).schema, body, 'body', out);
   return out;
 }
+
+/**
+ * The text/plain form of an impression: JSON text with the project key as `key`. Returns the key
+ * and the rest of the body, or null when the text is not a JSON object with a string `key`.
+ */
+export function parseKeyed(text: string): { key: string; body: Record<string, unknown> } | null {
+  let v: unknown;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!v || typeof v != 'object' || Array.isArray(v)) return null;
+  const { key, ...body } = v as Record<string, unknown>;
+  return typeof key == 'string' && key ? { key, body } : null;
+}
+
+/** The contract's example of the text/plain form of `POST <path>`. */
+export function plainExample(path: string): string {
+  return spec.paths[path].post.requestBody.content['text/plain'].example;
+}

@@ -3,14 +3,15 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { readFileSync } from 'node:fs';
-import { validateRequest } from './tools/openapi.ts';
+import { parseKeyed, validateRequest } from './tools/openapi.ts';
 import { MANGLED } from './tools/mangle.ts';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 
 /**
  * Dev mock of the ingest API (see `servers` in docs/api/openapi.yaml):
- *   POST /mock/v1/feedback, POST /mock/v1/impressions → 202 (400 if the body breaks the contract)
+ *   POST /mock/v1/feedback, POST /mock/v1/impressions → 202 (400 if the body breaks the contract;
+ *   an impression also as text/plain with the key in its body, 401 without one)
  *   POST /mock/fail/v1/*                               → 503, to try the retry and error path
  * Every request is logged to the terminal and pushed to the demo page over the HMR socket.
  */
@@ -38,15 +39,20 @@ function mockApi(): Plugin {
           const [, fail, path] = m;
           let body: any;
           let errors: string[];
+          let projectKey = req.headers['x-project-key'] as string | undefined;
+          // An impression may come as text/plain with the key in its body, which needs no preflight.
+          const plain = path.endsWith('impressions') && /^text\/plain\b/i.test(req.headers['content-type'] ?? '');
+          const keyed = plain ? parseKeyed(raw) : null;
           try {
-            body = JSON.parse(raw);
-            errors = validateRequest(path, body);
+            if (keyed) ({ key: projectKey, body } = keyed);
+            else body = JSON.parse(raw);
+            errors = plain && !keyed ? ['body: not a JSON object with a "key"'] : validateRequest(path, body);
           } catch {
             errors = ['body: invalid JSON'];
           }
-          if (!req.headers['x-project-key']) errors.push('missing X-Project-Key');
-          const status = fail ? 503 : errors.length ? 400 : 202;
-          const entry = { status, path, projectKey: req.headers['x-project-key'], body, errors };
+          if (!plain && !projectKey) errors.push('missing X-Project-Key');
+          const status = fail ? 503 : plain && !keyed ? 401 : errors.length ? 400 : 202;
+          const entry = { status, path, projectKey, body, errors };
           server.config.logger.info(`[mock] ${status} POST ${path} ${JSON.stringify(body)}${errors.length ? `\n  ${errors.join('\n  ')}` : ''}`, { timestamp: true });
           server.ws.send({ type: 'custom', event: 'ur:mock', data: entry });
           res.writeHead(status, { ...cors, 'Content-Type': 'application/json' });

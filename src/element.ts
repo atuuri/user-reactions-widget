@@ -501,7 +501,7 @@ export class UserReactionsElement extends Base {
           this.seen = true;
           this.unwatch();
           const { type, feature, subject, meta } = this.c!;
-          post(this.attr('endpoint'), '/v1/impressions', this.attr('project-key') || '', clean({ type, feature, subject, meta, client: `widget@${VERSION}` })).catch(
+          post(this.attr('endpoint'), '/v1/impressions', null, clean({ key: this.attr('project-key'), type, feature, subject, meta, client: `widget@${VERSION}` })).catch(
             (e) => this.fail(e.code, e.message),
           );
         }),
