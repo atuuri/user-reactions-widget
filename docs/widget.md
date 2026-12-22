@@ -362,5 +362,4 @@ An impression is therefore sent in the contract's second form: `POST /v1/impress
 
 - In Chromium, Firefox and WebKit, a new visitor's view of one element is exactly one request to the API, a `POST` with no `OPTIONS` before it; a page with two elements sends two.
 - That request carries `Origin`, a `text/plain` content type, no `X-Project-Key` header, and a body that is the contract's text/plain form: the impression with `key`.
-- Without a `project-key` the body has no `key` (the server answers `401`, and the element fires `error` as before).
 - Feedback is sent as before, and no `error` event fires on a page whose API accepts both forms.

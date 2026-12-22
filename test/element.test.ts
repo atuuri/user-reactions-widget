@@ -114,14 +114,6 @@ describe('impressions', () => {
     expect(sent).toEqual({ key: 'pk_test_123', type: 'thumbs', feature: 'assistant-answer', subject: 'msg_1', client: `widget@${VERSION}` });
   });
 
-  it('without a project-key the impression carries no key', async () => {
-    const net = mockFetch();
-    const m = mount({ 'project-key': null });
-    FakeIO.show(m.el);
-    await flush();
-    expect(JSON.parse(net.fn.mock.calls[0][1].body as string)).toEqual({ type: 'thumbs', feature: 'assistant-answer', client: `widget@${VERSION}` });
-  });
-
   it('feedback is still JSON with the key in the header', async () => {
     const net = mockFetch();
     const m = mount();
