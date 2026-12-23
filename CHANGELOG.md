@@ -2,7 +2,9 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.8.0
+
+**Breaking for a server of your own:** an impression is now sent in the contract's `text/plain` form, with the project key in its body. An ingest server that follows contract 0.3.0 answers `415` or `401` to every impression from this version, so its views are lost until it accepts the new form (API contract 0.4.0, `POST /v1/impressions`). Update the server first, then this package. Feedback is unchanged. Nothing changes in how the element is used on a page.
 
 ### Changed
 - A view is one request instead of two. The impression is sent as `text/plain` with the project key in the body (`key`) and no header of its own, which a browser sends to another origin without a CORS preflight. Before, a new visitor's view was an `OPTIONS` and a `POST`, and a page with two elements sent four requests. The view, when it is sent and what it carries are unchanged, and so is feedback. API contract 0.4.0: `POST /v1/impressions` also accepts that form. An ingest server that does not know it yet answers `415` or `401` to every impression, so update the server before you release this. See [Impression without a preflight](docs/widget.md#impression-without-a-preflight).

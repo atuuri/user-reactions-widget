@@ -8,12 +8,12 @@ The element captures a rating (thumbs up/down, CSAT, CES or NPS), an optional co
 - No cookies, no storage, no fingerprinting. Only the ids you pass in.
 - Never breaks the host page: problems surface as a `user-reactions:error` event.
 
-Status: `0.7.0` (thumbs, CSAT/CES/NPS scales, seven languages (en, fi, sv, de, es, fr, pt), thanks replacement, open feedback, floating placement; `surface` renamed to `feature` in 0.3.0; `impressions="off"` in 0.4.0; `surface` alias removed in 0.5.0; `setStrings` and strict-CSP styling in 0.6.0; `type="nps"` in 0.7.0). Full reference: attributes, behaviour, events, headless client and styling in the [widget spec](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md); API contract in [`openapi.yaml`](https://github.com/atuuri/user-reactions-widget/blob/main/docs/api/openapi.yaml).
+Status: `0.8.0` (thumbs, CSAT/CES/NPS scales, seven languages (en, fi, sv, de, es, fr, pt), thanks replacement, open feedback, floating placement; `surface` renamed to `feature` in 0.3.0; `impressions="off"` in 0.4.0; `surface` alias removed in 0.5.0; `setStrings` and strict-CSP styling in 0.6.0; `type="nps"` in 0.7.0; a view is one request, without a CORS preflight, in 0.8.0). Full reference: attributes, behaviour, events, headless client and styling in the [widget spec](https://github.com/atuuri/user-reactions-widget/blob/main/docs/widget.md); API contract in [`openapi.yaml`](https://github.com/atuuri/user-reactions-widget/blob/main/docs/api/openapi.yaml).
 
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.7.0/dist/user-reactions.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.8.0/dist/user-reactions.js" defer></script>
 <user-reactions project-key="pk_live_xxx" type="thumbs"
   feature="assistant-answer" subject="msg_8f2c" comment="on-negative"
   endpoint="https://your-api.example">
@@ -27,9 +27,10 @@ Or `npm install @user-reactions/widget`, then `import "@user-reactions/widget";`
 - For a card in the bottom-right corner instead of inline, add `placement="floating"` and put the element at the end of `<body>` (from 0.2.0).
 - Upgrading from 0.2: requests now send `feature` instead of `surface`, so your server must accept `feature` (API contract 0.2.0) first. Rename any `surface` attribute to `feature`: the old name is no longer read from 0.5.0. Comments are now limited to 500 characters by default; add `maxlength="2000"` for the old limit.
 - Upgrading from 0.4: impressions now carry the element's `meta`, so your server must accept `meta` on `/v1/impressions` first (see the API contract), or impressions from elements with `meta` fail with HTTP 400. `surface` is no longer read: use `feature`.
+- Upgrading from 0.7: an impression is now sent as `text/plain` with the project key in its body, so your server must accept that form on `/v1/impressions` first (API contract 0.4.0), or every impression fails with HTTP 415 or 401. Nothing changes on the page.
 - Pin the version in the script tag. For a fixed file, add the `integrity` hash from the [release notes](https://github.com/atuuri/user-reactions-widget/releases).
 - Strict Content Security Policy: from 0.6.0 the element needs no `'unsafe-inline'`, hash or nonce in `style-src` (it uses a constructed stylesheet). Allow the script's origin in `script-src` and your `endpoint` in `connect-src`.
-- Your server must allow CORS preflight from the page origin with the `Content-Type` and `X-Project-Key` headers (feedback), and answer impressions with `Access-Control-Allow-Origin`. From the release after 0.7.0 an impression is a `text/plain` POST with the project key in its body, which browsers send without a preflight: your server must accept that form first (see the API contract).
+- Your server must allow CORS preflight from the page origin with the `Content-Type` and `X-Project-Key` headers (feedback), and answer impressions with `Access-Control-Allow-Origin`. From 0.8.0 an impression is a `text/plain` POST with the project key in its body, which browsers send without a preflight: your server must accept that form first (see the API contract).
 
 ```js
 document.addEventListener("user-reactions:rated", (e) => {
@@ -42,7 +43,7 @@ document.addEventListener("user-reactions:rated", (e) => {
 Built in: English (default), Finnish, Swedish, German, Spanish, French and Portuguese. Set `lang="fi"` (or a regional form such as `pt-BR`) on the element. From 0.6.0 you can supply any other language yourself, or change the built-in wording, with `setStrings`. Call it at page load, once for each language you add or change, before or after the elements are rendered and in any order:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.7.0/dist/user-reactions.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.8.0/dist/user-reactions.js"></script>
 <script>
   // Supply a language the element does not ship. Strings you leave out stay English.
   UserReactions.setStrings("nl", {
