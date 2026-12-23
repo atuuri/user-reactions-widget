@@ -8,7 +8,7 @@
    ```sh
    npm version 0.1.0 --no-git-tag-version   # or: patch | minor | prerelease --preid beta
    ```
-   Rename `## Unreleased` to `## 0.1.0` in `CHANGELOG.md`. Set the version in both script tags of the README: the install snippet, and the "Languages and custom strings" example (it holds `@VERSION` until the first release that includes `setStrings`; replace it then, and drop "From the release after 0.5.0" above it). Run `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run pack:check`, and `npm run test:browsers` where the browsers are installed (CI's `Browsers` job runs it in all three). Open `Release 0.1.0`; merge once `Test (Node 22)` and `Test (Node 24)` pass.
+   Rename `## Unreleased` to `## 0.1.0` in `CHANGELOG.md`. Set the version in both script tags of the README: the install snippet, and the "Languages and custom strings" example (it holds `@VERSION` until the first release that includes `setStrings`; replace it then, and drop "From the release after 0.5.0" above it). For a new minor version, also set it in the integration skill (`skills/user-reactions/`: `widget-version` and every script address, as the range `@0.2`); `npm test` fails until it matches. Run `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run pack:check`, and `npm run test:browsers` where the browsers are installed (CI's `Browsers` job runs it in all three). Open `Release 0.1.0`; merge once `Test (Node 22)` and `Test (Node 24)` pass.
 2. **Tag (maintainer only)**, from the updated `main`:
    ```sh
    git checkout main && git pull

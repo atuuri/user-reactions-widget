@@ -38,6 +38,16 @@ document.addEventListener("user-reactions:rated", (e) => {
 });
 ```
 
+## Install with a coding assistant
+
+[`skills/user-reactions`](skills/user-reactions) is an [Agent Skill](https://agentskills.io): instructions that a coding assistant such as Claude Code, Codex, Cursor or GitHub Copilot follows to add the element to your site. It helps you choose the `feature`, `type`, `subject` and `meta`, fits the element to your framework (React and Next.js, Vue and Nuxt, Svelte, Angular, server-rendered templates), adds it to a Content Security Policy, and checks for setup mistakes. It is two Markdown files and no scripts, so you can read all of it first.
+
+```sh
+npx skills add atuuri/user-reactions-widget
+```
+
+Or copy the `skills/user-reactions` folder into your project's skills folder (`.claude/skills/` for Claude Code, `.agents/skills/` for most others). Then ask your assistant, for example: "Add a User Reactions thumbs rating under the search results." It asks for your project key and endpoint, and for nothing else.
+
 ## Languages and custom strings
 
 Built in: English (default), Finnish, Swedish, German, Spanish, French and Portuguese. Set `lang="fi"` (or a regional form such as `pt-BR`) on the element. From 0.6.0 you can supply any other language yourself, or change the built-in wording, with `setStrings`. Call it at page load, once for each language you add or change, before or after the elements are rendered and in any order:
