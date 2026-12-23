@@ -2,6 +2,11 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- An integration skill, [`skills/user-reactions`](skills/user-reactions): an Agent Skill that a coding assistant follows to add the element to a site. See [Install with a coding assistant](README.md#install-with-a-coding-assistant). It is not part of the npm package.
+
 ## 0.8.0
 
 **Breaking for a server of your own:** an impression is now sent in the contract's `text/plain` form, with the project key in its body. An ingest server that follows contract 0.3.0 answers `415` or `401` to every impression from this version, so its views are lost until it accepts the new form (API contract 0.4.0, `POST /v1/impressions`). Update the server first, then this package. Feedback is unchanged. Nothing changes in how the element is used on a page.
