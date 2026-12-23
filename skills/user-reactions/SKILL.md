@@ -99,7 +99,7 @@ The element needs nothing in `style-src`: no `'unsafe-inline'`, hash or nonce. I
    ```
    If you cannot open the page, read the result once more instead: the script is loaded once, each element has `project-key`, `type`, `feature` and `endpoint`, and the policy allows both origins.
 
-   `invalid-attribute` means `project-key`, `feature`, `type` or `endpoint` is missing or wrong; `invalid-meta` means `meta` is not a JSON object of strings; `network` usually means the Content Security Policy blocks the request, or the endpoint is wrong.
+   `invalid-attribute` means `project-key`, `feature`, `type` or `endpoint` is missing or wrong; `invalid-meta` means `meta` is not a JSON object of strings; `network` usually means the Content Security Policy blocks the request, or the endpoint is wrong; `http` means the server refused the request, with the status in the message (401 is a wrong project key).
 3. Tell the user what you added: where the script is loaded, each element's file, `feature`, `type`, `subject`, `meta` and `comment`, and any change to the Content Security Policy. Say which names you chose for them, since a feature name is hard to change later.
 4. Tell the user the two steps that are theirs:
    - **Open the page** where the widget is, in a browser, so that it sends its first view.

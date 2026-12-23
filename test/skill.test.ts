@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { expect, it } from 'vitest';
+import { LANGS } from '../src/strings';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
@@ -94,4 +95,24 @@ it('lists the types and comment modes of the spec', () => {
   // The TypeScript declaration for React names the same types.
   const declared = /type: ([^;]+);/.exec(read(`${dir}/references/frameworks.md`))![1]!;
   expect([...declared.matchAll(/"([a-z]+)"/g)].map((m) => m[1]).sort()).toEqual(values('type'));
+});
+
+it('says what resets an element, the languages and the limits as the code and the spec do', () => {
+  // Every observed attribute resets, except the three that apply at once.
+  const observed = /static observedAttributes = \[([^\]]+)\]/.exec(read('src/element.ts'))![1]!;
+  const resets = [...observed.matchAll(/'([a-z]+)'/g)].map((m) => m[1]!).filter((a) => !['placement', 'maxlength', 'impressions'].includes(a));
+  const line = /Changing ([^.]*?) on a live element resets it/.exec(read(`${dir}/references/frameworks.md`))![1]!;
+  expect([...line.matchAll(/`([a-z]+)`/g)].map((m) => m[1]).sort()).toEqual(resets.sort());
+
+  const langs = /`lang` \(([^)]+)\)/.exec(skill)![1]!;
+  expect([...langs.matchAll(/`([a-z]+)`/g)].map((m) => m[1]).sort()).toEqual(Object.keys(LANGS).sort());
+
+  const row = (name: string) => new RegExp(`^\\| \`${name}\` \\|.*$`, 'm').exec(spec)![0];
+  expect(row('feature')).toContain('string ≤ 100');
+  expect(skill).toContain('**`feature`** (required, up to 100 characters)');
+  expect(row('subject')).toContain('string ≤ 200');
+  expect(skill).toContain('**`subject`** (optional, up to 200 characters)');
+  expect(row('meta')).toContain('≤ 20 keys');
+  expect(spec).toContain('≤ 20 string values (≤ 200 chars)');
+  expect(skill).toContain('at most 20 keys and 200 characters a value');
 });

@@ -171,7 +171,7 @@ Add `CUSTOM_ELEMENTS_SCHEMA` to the component (or module) that uses the tag, and
 }
 ```
 
-Compute `metaJson` once (a field or a `computed`), not in the template. The script tag goes in `src/index.html`, or its address in the `scripts` array of `angular.json`.
+Compute `metaJson` once (a field or a `computed`), not in the template. The script tag goes in `src/index.html`; with the npm package, `import "@user-reactions/widget";` in `src/main.ts` instead.
 
 ## Server-rendered templates
 
