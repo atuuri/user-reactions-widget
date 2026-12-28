@@ -126,7 +126,7 @@ export async function post(endpoint: string | undefined, path: string, projectKe
 }
 
 /**
- * Send one feedback item without rendering the element (native apps, servers, chat hosts).
+ * Send one feedback item from JavaScript without rendering the element.
  * Same payload and endpoint as the element. `open` sends no score and needs a comment. Resolves with the item id; rejects with ReactionsError.
  */
 export async function sendFeedback(options: SendFeedbackOptions): Promise<{ id: string }> {

@@ -53,7 +53,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 | `placement` | no | `inline` (default), `floating` | `floating` shows the element as a card fixed to the bottom-right corner ([Floating placement](#floating-placement-placementfloating)). Unknown values act as `inline`. Changing it does not reset. |
 | `lang` | no | `en` (default), `fi`, `sv`, `de`, `es`, `fr`, `pt`, or a language added with `setStrings` | Built-in strings, matched by primary subtag (`fi-FI` → `fi`, `pt-BR` → `pt`); a tag registered with [`setStrings`](#custom-strings-setstrings) matches in full first (`pt-PT`). Other languages show English. Sent as `locale` as given. |
 | `impressions` | no | `on` (default), `off` | `off` sends no `POST /v1/impressions`; feedback is sent as usual ([Impressions opt-out](#impressions-opt-out-impressionsoff)). Case and surrounding spaces are ignored; other values act as `on`. Changing it does not reset. |
-| `endpoint` | yes, until the hosted API launches | URL | API base URL; the element appends `/v1/impressions` and `/v1/feedback`. Without it the element renders, but each request it would send fires `invalid-attribute` instead. |
+| `endpoint` | yes | URL | API base URL; the element appends `/v1/impressions` and `/v1/feedback`. Without it the element renders, but each request it would send fires `invalid-attribute` instead. |
 
 ### Several elements on one feature
 
@@ -207,7 +207,7 @@ With npm: `import { setStrings } from "@user-reactions/widget"`; the `Strings` t
 
 ## Headless client
 
-For surfaces that cannot render the element (native apps, servers, MCP Apps / chat hosts):
+For JavaScript that cannot render the element. It sends ratings and open feedback and no impressions, so what it sends has no response rate. Sending from native apps and servers is not a documented use of the hosted service yet.
 
 ```ts
 import { sendFeedback } from "@user-reactions/widget";
