@@ -41,7 +41,7 @@ type SendCommon = Omit<FeedbackPayload, 'id' | 'client' | 'type' | 'score' | 'co
   projectKey: string;
   /** Re-use an id to update an earlier item (server upserts). Generated when omitted. */
   id?: string;
-  /** API base URL. Required until the hosted API launches. */
+  /** API base URL. Required. */
   endpoint?: string;
 };
 
@@ -91,7 +91,7 @@ const retryable = (e: ReactionsError) => e.code == 'network' || e.status == 429 
 /**
  * POST JSON to `${endpoint}${path}`. Retries once after 1 s on retryable failures.
  * Rejects with ReactionsError. No cookies are sent. Without an endpoint nothing is sent:
- * there is no hosted API yet, so a built-in default would only produce failed requests.
+ * each project has its own address to send to, so there is no built-in default.
  *
  * `projectKey` null (impressions only, docs/api/openapi.yaml): the caller put the key in the body
  * as `key`, and the body is sent as text/plain, with no header set. A browser sends such a request to another

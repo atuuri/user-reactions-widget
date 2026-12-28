@@ -207,7 +207,7 @@ With npm: `import { setStrings } from "@user-reactions/widget"`; the `Strings` t
 
 ## Headless client
 
-For JavaScript that cannot render the element. It sends ratings and open feedback and no impressions, so what it sends has no response rate. Sending from native apps and servers is not a documented use of the hosted service yet.
+For JavaScript that cannot render the element. It sends ratings and open feedback and no impressions, so what it sends has no response rate. Sending from native apps and servers is not documented for the hosted service.
 
 ```ts
 import { sendFeedback } from "@user-reactions/widget";
