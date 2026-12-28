@@ -91,7 +91,7 @@ const retryable = (e: ReactionsError) => e.code == 'network' || e.status == 429 
 /**
  * POST JSON to `${endpoint}${path}`. Retries once after 1 s on retryable failures.
  * Rejects with ReactionsError. No cookies are sent. Without an endpoint nothing is sent:
- * each project has its own address to send to, so there is no built-in default.
+ * the package names no server of its own, so there is no built-in default.
  *
  * `projectKey` null (impressions only, docs/api/openapi.yaml): the caller put the key in the body
  * as `key`, and the body is sent as text/plain, with no header set. A browser sends such a request to another
