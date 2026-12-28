@@ -20,9 +20,9 @@ Status: `0.8.0` (thumbs, CSAT/CES/NPS scales, seven languages (en, fi, sv, de, e
 </user-reactions>
 ```
 
-Or `npm install @user-reactions/widget`, then `import "@user-reactions/widget";` (registers `<user-reactions>`; also exports `sendFeedback` for native apps and servers).
+Or `npm install @user-reactions/widget`, then `import "@user-reactions/widget";` (registers `<user-reactions>`; also exports `sendFeedback`, which sends a rating from JavaScript without the element).
 
-- There is no hosted API yet, so `endpoint` is required: your own server or the dev mock below.
+- `endpoint` is required: the address your dashboard shows with the snippet, your own server, or the dev mock below.
 - Upgrading from 0.1: once feedback is final, the element is now replaced by the thanks text. Add `after-send="keep"` to keep the question and buttons as before.
 - For a card in the bottom-right corner instead of inline, add `placement="floating"` and put the element at the end of `<body>` (from 0.2.0).
 - Upgrading from 0.2: requests now send `feature` instead of `surface`, so your server must accept `feature` (API contract 0.2.0) first. Rename any `surface` attribute to `feature`: the old name is no longer read from 0.5.0. Comments are now limited to 500 characters by default; add `maxlength="2000"` for the old limit.
