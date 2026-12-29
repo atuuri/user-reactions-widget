@@ -25,6 +25,8 @@ export interface FeedbackPayload {
   comment?: string;
   locale?: string;
   client?: string;
+  /** A token the site's server signed for this item, for a project that asks for signed feedback. */
+  token?: string;
 }
 
 export interface ImpressionPayload {
@@ -130,14 +132,14 @@ export async function post(endpoint: string | undefined, path: string, projectKe
  * Same payload and endpoint as the element. `open` sends no score and needs a comment. Resolves with the item id; rejects with ReactionsError.
  */
 export async function sendFeedback(options: SendFeedbackOptions): Promise<{ id: string }> {
-  const { projectKey, endpoint, id = uuid(), type, feature, subject, meta, comment, locale } = options;
+  const { projectKey, endpoint, id = uuid(), type, feature, subject, meta, comment, locale, token } = options;
   const open = type == 'open';
   if (!feature?.trim() || feature.length > 100) throw new ReactionsError('invalid-attribute', 'feature is required (max 100 characters)');
   if (open && !comment?.trim()) throw new ReactionsError('invalid-attribute', 'comment is required for type "open"');
   // Counted like the textarea's maxlength (UTF-16 code units), never more than the API accepts.
   if (comment && comment.length > MAX_COMMENT) throw new ReactionsError('invalid-attribute', `comment is longer than ${MAX_COMMENT} characters`);
   const score = open ? undefined : options.score;
-  const payload: FeedbackPayload = clean({ id, type, score, feature, subject, meta, comment, locale, client: `headless@${VERSION}` });
+  const payload: FeedbackPayload = clean({ id, type, score, feature, subject, meta, comment, locale, client: `headless@${VERSION}`, token });
   await post(endpoint, '/v1/feedback', projectKey, payload);
   return { id };
 }

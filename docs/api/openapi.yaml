@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Feedback ingest API
-  version: 0.4.0
+  version: 0.5.0
   description: >
     Public, write-only API used by the widget and the headless client.
     Authenticated with a public project key. Must allow CORS from any origin.
@@ -51,6 +51,15 @@ paths:
                   comment: Exports are too slow.
                   locale: en
                   client: widget@0.7.0
+              signed:
+                value:
+                  id: 7a4e1f0c-2b6d-4c8e-9f31-0d5b6a7c8e92
+                  type: thumbs
+                  score: 1
+                  feature: assistant-answer
+                  locale: en
+                  client: widget@0.9.0
+                  token: header.payload.signature
               open:
                 value:
                   id: 3f6b2c7e-8a1d-4e5f-9b2a-6c4d8e0f1a23
@@ -72,6 +81,7 @@ paths:
                   id: { type: string, format: uuid }
         "400": { $ref: "#/components/responses/Invalid" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /v1/impressions:
     post:
       summary: Record that a feedback element was seen
@@ -161,6 +171,15 @@ components:
         comment: { type: string, minLength: 1, maxLength: 2000 }
         locale: { type: string, maxLength: 10 }
         client: { type: string, maxLength: 50, description: "widget@<version> or headless@<version>, e.g. widget@0.1.0" }
+        token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: >
+            Optional. A short-lived token that the site's own server signed for one feedback item,
+            for a project that asks for signed feedback: a JWT signed with HS256, with exp and jti.
+            A later write with the same id (a changed score, a comment) carries the same token.
+            A server that does not ask for it ignores it.
     Impression:
       type: object
       additionalProperties: false
@@ -187,3 +206,7 @@ components:
       description: Payload failed validation
     Unauthorized:
       description: Missing or unknown project key
+    Forbidden:
+      description: >
+        The request is not allowed: the project asks for a signed token and the token is missing,
+        not valid, expired or already used for another item.

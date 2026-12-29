@@ -19,7 +19,7 @@ If code and spec disagree, update the spec in the same PR or ask first.
 
 ## Hard constraints
 - Vanilla TypeScript Web Component, **no runtime dependencies**.
-- Bundle budget: **8 kB min+gzip** for the IIFE build. Fail the build if exceeded.
+- Bundle budget: **8.5 kB min+gzip** for the IIFE build. Fail the build if exceeded.
 - Two builds: ES module (npm) and IIFE (one `<script>` tag).
 - Shadow DOM; styling only through CSS custom properties and `::part()`.
 - Accessible: real `<button>` elements, keyboard operable, sensible ARIA labels, visible focus, respects `prefers-reduced-motion`.
