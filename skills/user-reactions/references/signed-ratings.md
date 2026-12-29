@@ -15,9 +15,9 @@ Tell the user what it does and does not do:
 
 A token is good for **any** feature of the project, and the dashboard's setting is for the whole project. So if some elements are on pages that need sign-in and others on public pages, tokens given to everyone on the public page let anyone rate the other features too. Give tokens to signed-in people only, and ask the user which they want for the public elements:
 
-- a second project with its own key, without signed ratings, for the public elements (suggest this when those ratings matter);
-- no token there: their ratings from signed-out visitors are refused once tokens are required;
-- tokens for everyone, which gives most of the protection up.
+- no token for signed-out visitors: their ratings are refused once tokens are required (suggest this when the ratings behind the sign-in matter most);
+- tokens for everyone, which gives most of the protection up;
+- stay at monitoring: every rating is still stored, and the dashboard says how many had no valid token.
 
 ## The secret
 
@@ -199,7 +199,7 @@ Tell the user these, in this order. You cannot do them. When the widget was alre
 | The dashboard says | Look for |
 |---|---|
 | no token | an element without `token`, a widget before 0.9, a failing token request, or no secret in that environment |
-| a token your secret did not sign | another project's secret, a space or a line break saved with it, the secret decoded as base64, or `exp` that is not a whole number |
+| a token your secret did not sign | another project's secret, a space or a line break saved with it, the secret decoded as base64, an old secret that was removed in the dashboard, no `jti`, or `exp` that is not a whole number |
 | a token that lasts over 24 hours | `exp` in milliseconds, or too far ahead |
 | an expired token | a page open longer than the token lasts, or a server clock that is wrong |
 | a token already used | two elements with one token, or a cached page |
