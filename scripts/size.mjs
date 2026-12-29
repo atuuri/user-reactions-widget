@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const BUDGET = 8500; // bytes; 8.5 kB read as 8500 so it holds under either kB definition (8000 until 0.9.0)
+const BUDGET = 8500; // bytes; 8.5 kB read as 8500 so it holds under either kB definition (8000 before signed feedback)
 const files = { 'dist/user-reactions.js': true, 'dist/user-reactions.mjs': false };
 
 let failed = false;

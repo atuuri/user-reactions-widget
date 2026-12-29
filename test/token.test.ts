@@ -47,17 +47,33 @@ describe('the element', () => {
 
   it('reads the attribute when it sends: a token set later is sent, and setting it does not reset', async () => {
     const net = mockFetch();
-    const m = mount();
+    const m = mount({ subject: 'a' });
+    const before = m.btn(1);
+    m.el.setAttribute('token', TOKEN);
+    expect(m.btn(1)).toBe(before);
+    m.btn(1).click();
+    await flush();
+    expect(net.feedback().map((c) => c.body.token)).toEqual([TOKEN]);
+  });
+
+  it('an accepted item keeps its token: one set afterwards is used for the next item, not for this one', async () => {
+    const net = mockFetch();
+    const m = mount({ token: 'first.token.value', comment: 'optional' });
     m.btn(1).click();
     await flush();
     m.el.setAttribute('token', TOKEN);
-    expect(m.btn(1).getAttribute('aria-pressed')).toBe('true');
     m.btn(0).click();
     await flush();
-    const [first, second] = net.feedback();
-    expect('token' in first.body).toBe(false);
-    expect(second.body.token).toBe(TOKEN);
-    expect(second.body.id).toBe(first.body.id);
+    comment(m, 'Too slow');
+    await flush();
+    // after-send="keep" (the test default): the comment made the item final, so the next rating is a new item.
+    m.el.setAttribute('subject', 'next');
+    m.btn(1).click();
+    await flush();
+    const sent = net.feedback();
+    expect(sent.map((c) => c.body.token)).toEqual(['first.token.value', 'first.token.value', 'first.token.value', TOKEN]);
+    expect(new Set(sent.slice(0, 3).map((c) => c.body.id)).size).toBe(1);
+    expect(sent[3].body.id).not.toBe(sent[0].body.id);
   });
 
   it('a 403 fires one http error without a retry, and the same button sends again with a new token', async () => {

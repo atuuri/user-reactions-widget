@@ -152,6 +152,9 @@ export class UserReactionsElement extends Base {
 
   private c?: Config;
   private fid = '';
+  /** The item the API last accepted and the token it was sent with: later writes of that item carry the same one. */
+  private tid = '';
+  private tok?: string;
   private score: number | null = null;
   private failed = false;
   private done = false;
@@ -518,11 +521,17 @@ export class UserReactionsElement extends Base {
   /** Queues one feedback POST; resolves true on success. Requests stay in click order. */
   private queue(comment?: string): Promise<boolean> {
     const { type, feature, subject, meta, locale } = this.c!;
-    const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, feature, subject, meta, comment, locale, client: `widget@${VERSION}`, token: this.attr('token') });
+    const id = this.fid;
+    // One item, one token: once the API has accepted an item, its changed rating and its comment carry the token it was
+    // accepted with, whatever the page has set since. A new item, or one not accepted yet, reads the attribute.
+    const token = this.tid == id ? this.tok : this.attr('token');
+    const payload: FeedbackPayload = clean({ id, type, score: this.score ?? undefined, feature, subject, meta, comment, locale, client: `widget@${VERSION}`, token });
     const g = this.gen;
     const run = () =>
       post(this.attr('endpoint'), '/v1/feedback', this.attr('project-key') || '', payload).then(
         () => {
+          this.tid = id;
+          this.tok = token;
           if (g == this.gen) {
             this.failed = false;
             // A rating with no comment box is final once accepted, unless a newer click is queued.

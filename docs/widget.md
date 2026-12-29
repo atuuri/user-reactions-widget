@@ -351,7 +351,8 @@ A project key is public, so anyone can send feedback with it. A project can ther
 
 - **The token** is made on the site's server, not in the page: a JWT signed with HS256, with an expiry (`exp`) and a random id (`jti`), good for one feedback item. It names no user. The secret stays on the server.
 - **Into the element**: the page sets it as the `token` attribute, `<user-reactions token="...">`. The element reads the attribute each time it sends feedback, so a page can replace the token at any time without resetting the element.
-- **One item, one token**: a changed rating and a comment are writes with the same `id`, and the element sends the token it reads at that moment, so leave the token in place while the visitor may still change the item. A new item needs a new token: with `after-send="keep"`, or after an attribute change that resets the element, set a fresh one (the `rated` and `commented` events say when one was used).
+- **One item, one token**: a changed rating and a comment are writes with the same `id`, and a server accepts them only with the token the item was first sent with. So once the API has accepted an item, the element sends that item's later writes with the same token, whatever the attribute holds by then. The attribute is read for a new item (a new `id`: after a reset, and with `after-send="keep"` after a comment was sent) and for an item the API has not accepted yet. A page may therefore set a fresh token as soon as an item has been accepted: it is used for the next item, never for the accepted one. Note that `rated` fires before the request is sent, so a token set in a `rated` listener of an item's first rating is the one that item is sent with.
+- **Keep the token small**: `exp` and `jti` and nothing else. The contract allows 1000 characters, and a longer one is answered `400`.
 - **A refused token** (missing, not valid, expired, already used) is answered `403`, which is not retried: the element fires `error` with code `http` and stays usable (behaviour 7). A page can listen for it, fetch a fresh token from its server and set the attribute; the visitor's next press sends with it.
 - **Impressions** carry no token.
 - A server that does not ask for tokens ignores the field, so setting `token` is harmless there. A server on a contract before 0.5.0 answers `400` to feedback that carries one: do not set it there.
@@ -360,6 +361,7 @@ A project key is public, so anyone can send feedback with it. A project can ther
 
 - With `token` set, every `POST /v1/feedback` of the element carries it as `token`: the rating, a changed rating and the comment. Without it, or with an empty value, the field is absent.
 - The attribute is read when feedback is sent: a value set after the element rendered, or replaced after a failed send, is the one sent, and setting it does not reset the element.
+- Once an item is accepted, its changed rating and its comment carry the token it was accepted with, also when the attribute was replaced meanwhile; the next item (a new `id`) carries the attribute's value of that moment.
 - An impression never carries `token`.
 - `sendFeedback({ ..., token })` sends it, and omits the field when it is not given.
 - A `403` fires `error` (`http`) once, without a retry, and the same button sends again.
