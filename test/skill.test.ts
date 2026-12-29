@@ -3,6 +3,7 @@
 // The integration skill (skills/user-reactions/) must say what the README and the spec say:
 // the same snippet, the current version, and only attributes and types that exist.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -115,4 +116,41 @@ it('says what resets an element, the languages and the limits as the code and th
   expect(row('meta')).toContain('≤ 20 keys');
   expect(spec).toContain('≤ 20 string values (≤ 200 chars)');
   expect(skill).toContain('at most 20 keys and 200 characters a value');
+});
+
+it('declares every attribute of the spec for React, and no other', () => {
+  const block = /type UserReactionsAttributes = [^{]*\{([\s\S]*?)\n\};/.exec(read(`${dir}/references/frameworks.md`))![1]!;
+  const declared = [...block.matchAll(/^ {2}"?([a-z-]+)"?\??:/gm)].map((m) => m[1]!).filter((name) => name !== 'class');
+  expect(declared.sort()).toEqual(attributeTable().map((a) => a.name).sort());
+});
+
+it('signs a token as the spec says: HS256, exp within 24 hours, a new jti each time, and nothing else', async () => {
+  const guide = read(`${dir}/references/signed-ratings.md`);
+  const code = /```js\n(import \{ createHmac[\s\S]*?)\n```/.exec(guide)![1]!;
+  const { signRatingToken } = (await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(code)}`)) as { signRatingToken: () => string | undefined };
+  const secret = 'urs_made-up-for-this-test';
+  const before = process.env.USER_REACTIONS_SIGNING_SECRET;
+  try {
+    delete process.env.USER_REACTIONS_SIGNING_SECRET;
+    expect(signRatingToken()).toBeUndefined();
+    process.env.USER_REACTIONS_SIGNING_SECRET = secret;
+    const ids = [signRatingToken()!, signRatingToken()!].map((token) => {
+      expect(token.length).toBeLessThanOrEqual(1000);
+      const [head, body, signature] = token.split('.') as [string, string, string];
+      const json = (part: string) => JSON.parse(Buffer.from(part, 'base64url').toString()) as Record<string, unknown>;
+      expect(json(head)).toEqual({ alg: 'HS256', typ: 'JWT' });
+      expect(signature).toBe(createHmac('sha256', secret).update(`${head}.${body}`).digest('base64url'));
+      const claims = json(body);
+      expect(Object.keys(claims).sort()).toEqual(['exp', 'jti']);
+      const ahead = (claims.exp as number) - Date.now() / 1000;
+      expect(Number.isInteger(claims.exp)).toBe(true);
+      expect(ahead).toBeGreaterThan(0);
+      expect(ahead).toBeLessThan(24 * 60 * 60);
+      return claims.jti;
+    });
+    expect(ids[0]).not.toBe(ids[1]);
+  } finally {
+    if (before === undefined) delete process.env.USER_REACTIONS_SIGNING_SECRET;
+    else process.env.USER_REACTIONS_SIGNING_SECRET = before;
+  }
 });

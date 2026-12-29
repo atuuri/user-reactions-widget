@@ -40,13 +40,13 @@ document.addEventListener("user-reactions:rated", (e) => {
 
 ## Install with a coding assistant
 
-[`skills/user-reactions`](skills/user-reactions) is an [Agent Skill](https://agentskills.io): instructions that a coding assistant such as Claude Code, Codex, Cursor or GitHub Copilot follows to add the element to your site. It helps you choose the `feature`, `type`, `subject` and `meta`, fits the element to your framework (React and Next.js, Vue and Nuxt, Svelte, Angular, server-rendered templates), adds it to a Content Security Policy, and checks for setup mistakes. It is two Markdown files and no scripts, so you can read all of it first.
+[`skills/user-reactions`](skills/user-reactions) is an [Agent Skill](https://agentskills.io): instructions that a coding assistant such as Claude Code, Codex, Cursor or GitHub Copilot follows to add the element to your site. It helps you choose the `feature`, `type`, `subject` and `meta`, fits the element to your framework (React and Next.js, Vue and Nuxt, Svelte, Angular, server-rendered templates), adds it to a Content Security Policy, and checks for setup mistakes. When you ask for it, it also sets up [signed ratings](skills/user-reactions/references/signed-ratings.md) on your server. It is a few Markdown files and no scripts, so you can read all of it first.
 
 ```sh
 npx skills add atuuri/user-reactions-widget
 ```
 
-Or copy the `skills/user-reactions` folder into your project's skills folder (`.claude/skills/` for Claude Code, `.agents/skills/` for most others). Then ask your assistant, for example: "Add a User Reactions thumbs rating under the search results." It asks for your project key and endpoint, and for nothing else.
+Or copy the `skills/user-reactions` folder into your project's skills folder (`.claude/skills/` for Claude Code, `.agents/skills/` for most others). Then ask your assistant, for example: "Add a User Reactions thumbs rating under the search results." It asks for your project key and endpoint, and for no other key. For signed ratings you save the signing secret on your server yourself, and the assistant never needs to see it.
 
 ## Languages and custom strings
 

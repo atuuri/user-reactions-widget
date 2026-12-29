@@ -1,6 +1,6 @@
 ---
 name: user-reactions
-description: Adds the <user-reactions> feedback widget (thumbs, CSAT, CES, NPS or open feedback) to a website or web app and sets its feature, subject and meta correctly. Use when the user asks to add, install, move or fix a User Reactions widget, a rating or feedback element from @user-reactions/widget, or mentions a user-reactions project key.
+description: Adds the <user-reactions> feedback widget (thumbs, CSAT, CES, NPS or open feedback) to a website or web app and sets its feature, subject and meta correctly. Also sets up signed ratings, where the site's own server signs a token for each rating. Use when the user asks to add, install, move or fix a User Reactions widget, to sign its ratings or fix refused ones (HTTP 403), a rating or feedback element from @user-reactions/widget, or mentions a user-reactions project key.
 license: MIT
 metadata:
   widget-version: "0.9"
@@ -15,7 +15,7 @@ The full reference is the [widget spec](https://github.com/atuuri/user-reactions
 
 ## Rules
 
-- The only credentials you need are the **project key** and the **endpoint**. The project key is public and write-only, so it belongs in the page's HTML. Never ask for a password, a session, a cookie or any other key, and never put one in the page.
+- The only credentials you need are the **project key** and the **endpoint**. The project key is public and write-only, so it belongs in the page's HTML. Never ask for a password, a session, a cookie or any other key, and never put one in the page. Signed ratings use a secret that the user saves on their own server: never ask to see it.
 - Never call the feedback API yourself, and never send test ratings or views with a script or `curl`: they would be counted as real results. Only the widget on the user's page sends requests.
 - Never try to allow a source or change a setting of the service. That is the user's step, in their dashboard.
 - Keep personal data out of `feature`, `subject` and `meta`: no names, email addresses, user ids or free text a person typed. Use opaque ids such as a message id.
@@ -58,7 +58,7 @@ Settle these before writing code. Propose values from what the user asked for an
 
 **`meta`** (optional): the context of the rating, as a JSON object with string values, at most 20 keys and 200 characters a value. Use it for a release, a model or prompt version, an experiment's variant, or where the element sits: `meta='{"release":"2026.11.2","placement":"footer"}'`. Results can be compared between the values of a key, so keep the keys few and the values a short fixed set. A value that belongs to an item, such as the model that wrote an answer, is stored with the item when it is made, not read from a current setting at render time.
 
-**`token`** (optional): only when the user says the project asks for signed feedback. The site's server signs a token for each page view and the page sets it on the element; never put the signing secret in the page. See the widget spec, Signed feedback.
+**`token`** (optional): only for signed ratings, where the site's own server approves each rating. When the user asks for them, or the project already requires them, read [references/signed-ratings.md](references/signed-ratings.md). Do not add them unasked: they need work on the user's server, and an install is complete without them.
 
 **`comment`**: `off` (the default), `optional`, or `on-negative`, which asks for a comment only after a low rating. Use `on-negative` for a rating unless the user says otherwise. `type="open"` always has its text box and ignores `comment`. If the user rewords the question or the placeholder, do not invite personal details.
 
@@ -101,7 +101,7 @@ The element needs nothing in `style-src`: no `'unsafe-inline'`, hash or nonce. I
    ```
    If you cannot open the page, read the result once more instead: the script is loaded once, each element has `project-key`, `type`, `feature` and `endpoint`, and the policy allows both origins.
 
-   `invalid-attribute` means `project-key`, `feature`, `type` or `endpoint` is missing or wrong; `invalid-meta` means `meta` is not a JSON object of strings; `network` usually means the Content Security Policy blocks the request, or the endpoint is wrong; `http` means the server refused the request, with the status in the message (401 is a wrong project key).
+   `invalid-attribute` means `project-key`, `feature`, `type` or `endpoint` is missing or wrong; `invalid-meta` means `meta` is not a JSON object of strings; `network` usually means the Content Security Policy blocks the request, or the endpoint is wrong; `http` means the server refused the request, with the status in the message (401 is a wrong project key; 403 usually means that the project requires signed ratings and the token is missing or not good: [references/signed-ratings.md](references/signed-ratings.md)).
 3. Tell the user what you added: where the script is loaded, each element's file, `feature`, `type`, `subject`, `meta` and `comment`, and any change to the Content Security Policy. Say which names you chose for them, since a feature name is hard to change later.
 4. Tell the user the two steps that are theirs:
    - **Open the page** where the widget is, in a browser, so that it sends its first view.
