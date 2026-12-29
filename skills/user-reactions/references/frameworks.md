@@ -91,7 +91,7 @@ The element is plain markup, so it can be rendered by a server component. Only t
   ```tsx
   import Script from "next/script";
   // inside <body>, after {children}:
-  <Script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.8/dist/user-reactions.js" strategy="afterInteractive" />
+  <Script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.9/dist/user-reactions.js" strategy="afterInteractive" />
   ```
 - **App Router**, npm package: a small client component that the root layout renders once.
   ```tsx
@@ -116,7 +116,7 @@ Tell the compiler that the tag is a custom element, or Vue warns that it cannot 
   ```ts
   export default defineNuxtConfig({
     vue: { compilerOptions: { isCustomElement: (tag) => tag === "user-reactions" } },
-    app: { head: { script: [{ src: "https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.8/dist/user-reactions.js", defer: true }] } },
+    app: { head: { script: [{ src: "https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.9/dist/user-reactions.js", defer: true }] } },
   });
   ```
 

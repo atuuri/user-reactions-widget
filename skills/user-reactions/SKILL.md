@@ -3,7 +3,7 @@ name: user-reactions
 description: Adds the <user-reactions> feedback widget (thumbs, CSAT, CES, NPS or open feedback) to a website or web app and sets its feature, subject and meta correctly. Use when the user asks to add, install, move or fix a User Reactions widget, a rating or feedback element from @user-reactions/widget, or mentions a user-reactions project key.
 license: MIT
 metadata:
-  widget-version: "0.8"
+  widget-version: "0.9"
   source: https://github.com/atuuri/user-reactions-widget
 ---
 
@@ -26,7 +26,7 @@ The full reference is the [widget spec](https://github.com/atuuri/user-reactions
 If the user has not given a project key and an endpoint, ask for the install snippet their dashboard shows (the Install step), which holds both. It looks like this:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.8/dist/user-reactions.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.9/dist/user-reactions.js" defer></script>
 <user-reactions project-key="pk_live_xxx" type="thumbs"
   feature="assistant-answer" subject="msg_8f2c" comment="on-negative"
   endpoint="https://your-api.example">
@@ -34,7 +34,7 @@ If the user has not given a project key and an endpoint, ask for the install sni
 ```
 
 - Keep `project-key`, `endpoint` and the script's address as the user's snippet gives them. If the user has only a key and an endpoint, use the snippet above with their values.
-- `@0.8` loads the newest 0.8.x release, so the page gets fixes without a change. If the user wants one fixed file, use an exact version with the `integrity` hash from its [release notes](https://github.com/atuuri/user-reactions-widget/releases) and `crossorigin="anonymous"`.
+- `@0.9` loads the newest 0.9.x release, so the page gets fixes without a change. If the user wants one fixed file, use an exact version with the `integrity` hash from its [release notes](https://github.com/atuuri/user-reactions-widget/releases) and `crossorigin="anonymous"`.
 - The script tag is the default. Only if the user asks for a package: `npm install @user-reactions/widget` and `import "@user-reactions/widget";` once, in code that runs in the browser, instead of the script tag.
 - A user who runs their own server sets `endpoint` to its base address; the element adds `/v1/feedback` and `/v1/impressions`.
 

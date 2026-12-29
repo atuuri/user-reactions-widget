@@ -27,7 +27,7 @@ The rule: **measuring a different thing is a different feature.** Several elemen
 ## Element
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.8.0/dist/user-reactions.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@user-reactions/widget@0.9.0/dist/user-reactions.js" defer></script>
 
 <user-reactions project-key="pk_live_xxx" type="thumbs" feature="assistant-answer" subject="msg_8f2c"
   meta='{"model":"gpt-x","release":"2026.11.2"}' comment="on-negative" lang="fi"
@@ -257,7 +257,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 11. **Strict CSP** – done (0.6.0): styles from a constructed stylesheet instead of a `<style>` element ([Styling](#styling)).
 12. **NPS** – done (0.7.0): `type="nps"`, an 11-point scale from 0 to 10 with the standard question in every built-in language, `comment="on-negative"` for detractors (0–6), and the headless client. API contract 0.3.0 adds `nps` to `type` in feedback and impressions and raises the `score` maximum to 10. Requires an ingest server on API contract 0.3.0. Demo example.
 13. **Impression without a preflight** – done (0.8.0): an impression is one request ([below](#impression-without-a-preflight)). API contract 0.4.0 adds the `text/plain` form of `POST /v1/impressions`. Needs the ingest server to accept that form before release.
-14. **Signed feedback** – done (unreleased): the `token` attribute and the headless client's `token` option ([below](#signed-feedback-token)). API contract 0.5.0 adds the optional `token` to feedback and the `403` answer. The bundle budget is 8.5 kB from this milestone on.
+14. **Signed feedback** – done (0.9.0): the `token` attribute and the headless client's `token` option ([below](#signed-feedback-token)). API contract 0.5.0 adds the optional `token` to feedback and the `403` answer. The bundle budget is 8.5 kB from this milestone on.
 
 ## Acceptance criteria (NPS)
 
