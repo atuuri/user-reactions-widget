@@ -49,6 +49,7 @@ type UserReactionsAttributes = HTMLAttributes<HTMLElement> & {
   endpoint: string;
   subject?: string;
   meta?: string;
+  token?: string;
   comment?: "off" | "optional" | "on-negative";
   question?: string;
   thanks?: string;
