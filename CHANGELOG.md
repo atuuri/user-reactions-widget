@@ -5,7 +5,11 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 ## Unreleased
 
 ### Added
+- Signed feedback: a `token` attribute, and a `token` option of `sendFeedback`, carry a token that your server signed to the API with each feedback item, for a project that asks for signed feedback. See [Signed feedback](docs/widget.md#signed-feedback-token). API contract 0.5.0: an optional `token` on `POST /v1/feedback` and a `403` answer. A server on an older contract rejects feedback that carries a token, so set it only where the server accepts it.
 - An integration skill, [`skills/user-reactions`](skills/user-reactions): an Agent Skill that a coding assistant follows to add the element to a site. See [Install with a coding assistant](README.md#install-with-a-coding-assistant). It is not part of the npm package.
+
+### Changed
+- The bundle budget is 8.5 kB min+gzip (was 8 kB).
 
 ## 0.8.0
 

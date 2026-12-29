@@ -4,7 +4,7 @@
 
 The element captures a rating (thumbs up/down, CSAT, CES or NPS), an optional comment and the context you pass in (`feature`, `subject`, `meta`), counts impressions so the response rate is measurable, and sends it to your feedback API.
 
-- Vanilla Web Component, no runtime dependencies, under 8 kB min+gzip.
+- Vanilla Web Component, no runtime dependencies, under 8.5 kB min+gzip.
 - No cookies, no storage, no fingerprinting. Only the ids you pass in.
 - Never breaks the host page: problems surface as a `user-reactions:error` event.
 
@@ -102,7 +102,7 @@ npm install
 npm run dev         # http://localhost:5173/demo/ with a mock API that logs payloads
 npm test            # Vitest + happy-dom, payloads checked against docs/api/openapi.yaml
 npm run build       # dist/ (ESM, IIFE, types); fails over the size budget
-npm run size        # IIFE size check (≤ 8 kB min+gzip)
+npm run size        # IIFE size check (≤ 8.5 kB min+gzip)
 npm run pack:check  # after build: the npm tarball installs and works for consumers
 ```
 

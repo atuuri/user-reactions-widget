@@ -53,6 +53,7 @@ Package `@user-reactions/widget`, served from npm by jsDelivr and unpkg. Pin the
 | `placement` | no | `inline` (default), `floating` | `floating` shows the element as a card fixed to the bottom-right corner ([Floating placement](#floating-placement-placementfloating)). Unknown values act as `inline`. Changing it does not reset. |
 | `lang` | no | `en` (default), `fi`, `sv`, `de`, `es`, `fr`, `pt`, or a language added with `setStrings` | Built-in strings, matched by primary subtag (`fi-FI` → `fi`, `pt-BR` → `pt`); a tag registered with [`setStrings`](#custom-strings-setstrings) matches in full first (`pt-PT`). Other languages show English. Sent as `locale` as given. |
 | `impressions` | no | `on` (default), `off` | `off` sends no `POST /v1/impressions`; feedback is sent as usual ([Impressions opt-out](#impressions-opt-out-impressionsoff)). Case and surrounding spaces are ignored; other values act as `on`. Changing it does not reset. |
+| `token` | no | string ≤ 1000 | A token the site's own server signed for one feedback item, for a project that asks for signed feedback ([Signed feedback](#signed-feedback-token)). Sent as `token` with feedback, never with an impression. Read each time feedback is sent; changing it does not reset. |
 | `endpoint` | yes | URL | API base URL; the element appends `/v1/impressions` and `/v1/feedback`. Without it the element renders, but each request it would send fires `invalid-attribute` instead. |
 
 ### Several elements on one feature
@@ -216,7 +217,7 @@ const { id } = await sendFeedback({ projectKey, type: "thumbs", score: 0, featur
 
 For open feedback, pass `type: "open"` and a `comment` and no `score`: `sendFeedback({ projectKey, type: "open", feature, comment, endpoint })`. It never sends a score for `open`, and rejects with `invalid-attribute` and sends nothing when the comment is missing or blank. A missing, blank or too long `feature` rejects the same way, for every type. Any comment longer than `MAX_COMMENT` (2000, exported) also rejects with `invalid-attribute` and sends nothing.
 
-Same payload and endpoint as the element, with `client: "headless@<version>"`. Optional `id` updates an earlier item. Without `endpoint` it rejects with `invalid-attribute` and sends nothing. Rejects with `ReactionsError` (`code` as above, plus `status` for `http`) after the same retry rule. Importing outside a browser does not register the element.
+Same payload and endpoint as the element, with `client: "headless@<version>"`. Optional `id` updates an earlier item. Optional `token` is sent as given ([Signed feedback](#signed-feedback-token)); a call that updates an item passes the token the item was sent with. Without `endpoint` it rejects with `invalid-attribute` and sends nothing. Rejects with `ReactionsError` (`code` as above, plus `status` for `http`) after the same retry rule. Importing outside a browser does not register the element.
 
 ## Styling
 
@@ -256,6 +257,7 @@ Same payload and endpoint as the element, with `client: "headless@<version>"`. O
 11. **Strict CSP** – done (0.6.0): styles from a constructed stylesheet instead of a `<style>` element ([Styling](#styling)).
 12. **NPS** – done (0.7.0): `type="nps"`, an 11-point scale from 0 to 10 with the standard question in every built-in language, `comment="on-negative"` for detractors (0–6), and the headless client. API contract 0.3.0 adds `nps` to `type` in feedback and impressions and raises the `score` maximum to 10. Requires an ingest server on API contract 0.3.0. Demo example.
 13. **Impression without a preflight** – done (0.8.0): an impression is one request ([below](#impression-without-a-preflight)). API contract 0.4.0 adds the `text/plain` form of `POST /v1/impressions`. Needs the ingest server to accept that form before release.
+14. **Signed feedback** – done (unreleased): the `token` attribute and the headless client's `token` option ([below](#signed-feedback-token)). API contract 0.5.0 adds the optional `token` to feedback and the `403` answer. The bundle budget is 8.5 kB from this milestone on.
 
 ## Acceptance criteria (NPS)
 
@@ -342,6 +344,27 @@ Left for later: a feedback flag such as `impressions: false` (an API contract ch
 - Invalid languages and entries are ignored and nothing throws.
 - Covered by `test/strings.test.ts` and, for the built bundle, `test/embed.test.ts`.
 - IIFE bundle ≤ 8 kB min+gzip.
+
+## Signed feedback (`token`)
+
+A project key is public, so anyone can send feedback with it. A project can therefore ask that every feedback item carries a token that the site's own server signed with a secret key: proof that the server let this visitor rate. The element only carries the token. It never sees the secret and does not read or check the token.
+
+- **The token** is made on the site's server, not in the page: a JWT signed with HS256, with an expiry (`exp`) and a random id (`jti`), good for one feedback item. It names no user. The secret stays on the server.
+- **Into the element**: the page sets it as the `token` attribute, `<user-reactions token="...">`. The element reads the attribute each time it sends feedback, so a page can replace the token at any time without resetting the element.
+- **One item, one token**: a changed rating and a comment are writes with the same `id`, and the element sends the token it reads at that moment, so leave the token in place while the visitor may still change the item. A new item needs a new token: with `after-send="keep"`, or after an attribute change that resets the element, set a fresh one (the `rated` and `commented` events say when one was used).
+- **A refused token** (missing, not valid, expired, already used) is answered `403`, which is not retried: the element fires `error` with code `http` and stays usable (behaviour 7). A page can listen for it, fetch a fresh token from its server and set the attribute; the visitor's next press sends with it.
+- **Impressions** carry no token.
+- A server that does not ask for tokens ignores the field, so setting `token` is harmless there. A server on a contract before 0.5.0 answers `400` to feedback that carries one: do not set it there.
+
+## Acceptance criteria (signed feedback)
+
+- With `token` set, every `POST /v1/feedback` of the element carries it as `token`: the rating, a changed rating and the comment. Without it, or with an empty value, the field is absent.
+- The attribute is read when feedback is sent: a value set after the element rendered, or replaced after a failed send, is the one sent, and setting it does not reset the element.
+- An impression never carries `token`.
+- `sendFeedback({ ..., token })` sends it, and omits the field when it is not given.
+- A `403` fires `error` (`http`) once, without a retry, and the same button sends again.
+- Payloads validate against the contract (0.5.0).
+- IIFE bundle ≤ 8.5 kB min+gzip.
 
 ## Out of scope
 

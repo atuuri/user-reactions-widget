@@ -58,6 +58,8 @@ Settle these before writing code. Propose values from what the user asked for an
 
 **`meta`** (optional): the context of the rating, as a JSON object with string values, at most 20 keys and 200 characters a value. Use it for a release, a model or prompt version, an experiment's variant, or where the element sits: `meta='{"release":"2026.11.2","placement":"footer"}'`. Results can be compared between the values of a key, so keep the keys few and the values a short fixed set. A value that belongs to an item, such as the model that wrote an answer, is stored with the item when it is made, not read from a current setting at render time.
 
+**`token`** (optional): only when the user says the project asks for signed feedback. The site's server signs a token for each page view and the page sets it on the element; never put the signing secret in the page. See the widget spec, Signed feedback.
+
 **`comment`**: `off` (the default), `optional`, or `on-negative`, which asks for a comment only after a low rating. Use `on-negative` for a rating unless the user says otherwise. `type="open"` always has its text box and ignores `comment`. If the user rewords the question or the placeholder, do not invite personal details.
 
 Other attributes, used only when the user asks for what they do: `question` and `thanks` (wording for one element), `lang` (`en`, `fi`, `sv`, `de`, `es`, `fr`, `pt`), `placement="floating"` (a card in the bottom corner: at most one a page, placed last in the page or in the root layout, so that it comes last in the Tab order), `after-send="keep"`, `maxlength`, `impressions="off"`.

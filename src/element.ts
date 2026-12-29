@@ -518,7 +518,7 @@ export class UserReactionsElement extends Base {
   /** Queues one feedback POST; resolves true on success. Requests stay in click order. */
   private queue(comment?: string): Promise<boolean> {
     const { type, feature, subject, meta, locale } = this.c!;
-    const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, feature, subject, meta, comment, locale, client: `widget@${VERSION}` });
+    const payload: FeedbackPayload = clean({ id: this.fid, type, score: this.score ?? undefined, feature, subject, meta, comment, locale, client: `widget@${VERSION}`, token: this.attr('token') });
     const g = this.gen;
     const run = () =>
       post(this.attr('endpoint'), '/v1/feedback', this.attr('project-key') || '', payload).then(
