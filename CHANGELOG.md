@@ -2,7 +2,7 @@
 
 All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.9.0
 
 ### Added
 - Signed feedback: a `token` attribute, and a `token` option of `sendFeedback`, carry a token that your server signed to the API with each feedback item, for a project that asks for signed feedback. See [Signed feedback](docs/widget.md#signed-feedback-token). API contract 0.5.0: an optional `token` on `POST /v1/feedback` and a `403` answer. A server on an older contract rejects feedback that carries a token, so set it only where the server accepts it.
