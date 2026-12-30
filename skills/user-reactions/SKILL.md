@@ -19,7 +19,7 @@ The full reference is the [widget spec](https://github.com/atuuri/user-reactions
 - Never call the feedback API yourself, and never send test ratings or views with a script or `curl`: they would be counted as real results. Only the widget on the user's page sends requests.
 - Never try to allow a source or change a setting of the service. That is the user's step, in their dashboard.
 - Keep personal data out of `feature`, `subject` and `meta`: no names, email addresses, user ids or free text a person typed. Use opaque ids such as a message id.
-- Do not name plan limits or prices. A plan limits how many features and sources a project has; if the user asks how many, send them to Plan and usage in their dashboard.
+- Do not name plan limits or prices. A plan limits how many features a project has; if the user asks how many, send them to Plan and usage in their dashboard.
 
 ## 1. Get the snippet
 

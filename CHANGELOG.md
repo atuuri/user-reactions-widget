@@ -7,6 +7,9 @@ All notable changes to `@user-reactions/widget`. Versions follow [Semantic Versi
 ### Added
 - The integration skill sets up signed ratings: server code that signs a token (Node, Python, PHP), how each element gets its own token, and what to check ([`references/signed-ratings.md`](skills/user-reactions/references/signed-ratings.md)). The skill is not part of the npm package.
 
+### Changed
+- The integration skill no longer says that a plan limits how many sources a project has. No plan does now.
+
 ## 0.9.0
 
 ### Added
